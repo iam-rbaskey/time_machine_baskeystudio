@@ -1,0 +1,152 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowUpRightIcon, ChevronRightIcon } from "@/src/components/Icons";
+import { ReleaseEmblem } from "@/src/components/ReleaseEmblem";
+import { extractReleaseYear, formatLongReleaseDate } from "@/src/lib/archive";
+import type { OSVersion } from "@/src/types/os";
+
+interface LandingArchivePreviewProps {
+  featuredVersions: readonly OSVersion<string>[];
+}
+
+export function LandingArchivePreview({
+  featuredVersions,
+}: LandingArchivePreviewProps) {
+  const [activeId, setActiveId] = useState<string>(
+    featuredVersions[2]?.id ?? featuredVersions[0]?.id ?? "",
+  );
+
+  const active =
+    featuredVersions.find((item) => item.id === activeId) ??
+    featuredVersions[0];
+
+  if (!active) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-label="Interactive milestone preview"
+      className="rounded-3xl bg-surface p-6 sm:p-10 lg:p-14"
+    >
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+        <div className="lg:col-span-6">
+          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-android">
+            Interactive Preview · Android Collection
+          </div>
+
+          <h2 className="mt-2 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-ink-primary sm:text-4xl lg:text-5xl">
+            Pick an era. Step inside the release.
+          </h2>
+
+          <p className="mt-4 max-w-xl text-sm leading-[1.7] text-ink-secondary sm:text-base">
+            Every entry in Time Machine pairs the release emblem, flagship hardware, technical shifts under the hood, and the real-world story behind it.
+          </p>
+
+          <div
+            role="tablist"
+            aria-label="Featured Android milestones"
+            className="mt-7 grid grid-cols-3 gap-2.5 sm:grid-cols-6"
+          >
+            {featuredVersions.map((version) => {
+              const isSelected = version.id === active.id;
+              return (
+                <button
+                  key={version.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveId(version.id)}
+                  className={`group flex flex-col items-center gap-2 rounded-2xl border p-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] ${
+                    isSelected
+                      ? "border-ink-primary bg-canvas"
+                      : "border-transparent bg-canvas hover:-translate-y-0.5 hover:border-strong"
+                  }`}
+                >
+                  <ReleaseEmblem
+                    versionId={version.id}
+                    versionNumber={version.versionNumber}
+                    size="sm"
+                    className={`transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 ${
+                      isSelected ? "bg-accent-android-soft" : ""
+                    }`}
+                  />
+                  <span className="font-mono text-[11px] font-medium text-ink-primary">
+                    {version.versionNumber}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="lg:col-span-6">
+          <div
+            key={active.id}
+            className="tm-fade-settle rounded-3xl border border-hairline bg-canvas p-6 sm:p-8 lg:p-10"
+          >
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-4">
+                <div className="tm-emblem-pop">
+                  <ReleaseEmblem
+                    versionId={active.id}
+                    versionNumber={active.versionNumber}
+                    size="lg"
+                  />
+                </div>
+                <div>
+                  <div className="font-mono text-xs text-ink-muted">
+                    {formatLongReleaseDate(active.releaseDate)} · {active.apiLevel}
+                  </div>
+                  <h3 className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-3xl">
+                    {active.publicName}
+                  </h3>
+                  <div className="mt-0.5 text-xs font-medium text-accent-android">
+                    {active.flagshipDevice}
+                  </div>
+                </div>
+              </div>
+
+              <div className="hidden font-display text-4xl font-semibold tracking-[-0.04em] text-well tabular-nums sm:block">
+                {extractReleaseYear(active.releaseDate)}
+              </div>
+            </div>
+
+            <p className="mt-5 text-sm leading-[1.7] text-ink-secondary sm:text-base">
+              {active.summary}
+            </p>
+
+            <div className="mt-5 rounded-2xl bg-accent-event-soft p-4">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-accent-event">
+                Cultural Moment · {active.culturalEvent.year}
+              </div>
+              <div className="mt-1 font-display text-base font-semibold text-ink-primary">
+                {active.culturalEvent.headline}
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5">
+              <Link
+                href={`/os/android?v=${active.id}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-ink-primary px-4 py-2 text-xs font-medium text-canvas transition-transform duration-150 active:scale-[0.98]"
+              >
+                <span>Open in Android Timeline</span>
+                <ChevronRightIcon />
+              </Link>
+
+              <Link
+                href={`/os/android/${active.id}`}
+                className="inline-flex items-center gap-1 text-xs font-medium text-ink-secondary transition-colors hover:text-ink-primary"
+              >
+                <span>Standalone Page</span>
+                <ArrowUpRightIcon />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
