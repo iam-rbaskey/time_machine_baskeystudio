@@ -5,6 +5,8 @@ import {
   extractReleaseYear,
   formatArchiveIndex,
   formatLongReleaseDate,
+  getOSAccentClasses,
+  getVersionSpecValue,
 } from "@/src/lib/archive";
 import type {
   OSCatalog,
@@ -36,6 +38,8 @@ export function SpecimenDossier({
   const changelogEntries = visibleChangelog ?? version.changelog;
   const releaseYear = extractReleaseYear(version.releaseDate);
   const longReleaseDate = formatLongReleaseDate(version.releaseDate);
+  const specValue = getVersionSpecValue(version);
+  const accent = getOSAccentClasses(catalog.slug);
 
   return (
     <article
@@ -66,8 +70,8 @@ export function SpecimenDossier({
         </div>
 
         <div className="flex min-h-[144px] flex-col items-center justify-center rounded-2xl bg-surface p-4 text-center sm:min-h-[164px] sm:p-6">
-          <div className="font-display text-2xl font-semibold tracking-[-0.03em] text-ink-primary tabular-nums sm:text-4xl">
-            {version.apiLevel}
+          <div className="font-display text-xl font-semibold tracking-[-0.025em] text-ink-primary tabular-nums sm:text-2xl lg:text-[1.65rem]">
+            {specValue}
           </div>
           <div className="mt-2 text-xs font-medium text-ink-secondary sm:text-sm">
             {eraLabel} Era · {specimenNumber} of {totalSpecimens}
@@ -75,11 +79,13 @@ export function SpecimenDossier({
         </div>
 
         <div className="flex min-h-[144px] flex-col items-center justify-center rounded-2xl bg-surface p-4 text-center sm:min-h-[164px] sm:p-6">
-          <div className="font-display text-base font-semibold leading-snug tracking-[-0.02em] text-ink-primary sm:text-2xl">
+          <div className="font-display text-base font-semibold leading-snug tracking-[-0.02em] text-ink-primary sm:text-xl lg:text-2xl">
             {version.flagshipDevice}
           </div>
           <div className="mt-2 text-xs font-medium text-ink-secondary sm:text-sm">
-            Launch Flagship
+            {version.endOfSupport
+              ? `Support: ${version.endOfSupport}`
+              : "Launch Flagship"}
           </div>
         </div>
       </div>
@@ -90,10 +96,18 @@ export function SpecimenDossier({
       >
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-accent-android">
+            <div
+              className={`flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] ${accent.text}`}
+            >
               <span>{catalog.name}</span>
               <span aria-hidden="true">·</span>
               <span>{eraLabel} Era</span>
+              {version.lineageTrack ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{version.lineageTrack.label}</span>
+                </>
+              ) : null}
               {version.internalCodename ? (
                 <>
                   <span aria-hidden="true">·</span>
@@ -112,6 +126,37 @@ export function SpecimenDossier({
             <p className="mt-5 max-w-2xl text-base leading-[1.7] text-ink-secondary sm:text-lg">
               {version.summary}
             </p>
+
+            {version.versionJumpNote || version.supportStatus || version.endOfSupport ? (
+              <div className="mt-5 flex flex-col gap-2.5">
+                {version.versionJumpNote ? (
+                  <div
+                    className={`rounded-2xl px-4 py-3 text-xs leading-relaxed text-ink-primary ${accent.soft}`}
+                  >
+                    <span className={`font-semibold ${accent.text}`}>
+                      Numbering Shift:{" "}
+                    </span>
+                    {version.versionJumpNote}
+                  </div>
+                ) : null}
+
+                {version.supportStatus ? (
+                  <div className="rounded-2xl bg-canvas px-4 py-3 text-xs leading-relaxed text-ink-secondary">
+                    <span className="font-semibold text-ink-primary">
+                      {version.supportStatus.label}:{" "}
+                    </span>
+                    {version.supportStatus.detail}
+                  </div>
+                ) : version.endOfSupport ? (
+                  <div className="rounded-2xl bg-canvas px-4 py-3 text-xs leading-relaxed text-ink-secondary">
+                    <span className="font-semibold text-ink-primary">
+                      Support Lifecycle:{" "}
+                    </span>
+                    Released {longReleaseDate}; support status: {version.endOfSupport}.
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
 
             {actionsSlot ? (
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -135,7 +180,7 @@ export function SpecimenDossier({
                   {version.publicName}
                 </div>
                 <div className="mt-0.5 font-mono text-xs text-ink-muted">
-                  v{version.versionNumber} · {version.apiLevel}
+                  v{version.versionNumber} · {specValue}
                 </div>
               </div>
 
@@ -152,7 +197,7 @@ export function SpecimenDossier({
                         title={`${era.label} Era`}
                         className={`h-2.5 w-2.5 rounded-full transition-colors ${
                           isCurrentEra
-                            ? "bg-ink-primary ring-2 ring-strong ring-offset-2"
+                            ? "bg-ink-primary ring-2 ring-strong ring-offset-2 ring-offset-canvas"
                             : "bg-well"
                         }`}
                       />
@@ -164,6 +209,38 @@ export function SpecimenDossier({
           </div>
         </div>
       </section>
+
+      {version.subVersions && version.subVersions.length > 0 ? (
+        <section
+          aria-label="Feature updates and sub-versions"
+          className="rounded-3xl bg-surface p-7 sm:p-10 lg:p-12"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+              Feature Update Waves
+            </h2>
+            <span className="text-xs text-ink-muted">
+              Windows as a Service servicing progression
+            </span>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {version.subVersions.map((sv) => (
+              <div key={sv.version} className="rounded-2xl bg-canvas p-5">
+                <div className={`font-mono text-xs font-medium ${accent.text}`}>
+                  {sv.span}
+                </div>
+                <h3 className="mt-1.5 font-display text-lg font-semibold text-ink-primary">
+                  {sv.version}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-ink-secondary sm:text-sm">
+                  {sv.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <section
@@ -203,7 +280,9 @@ export function SpecimenDossier({
           aria-label="Key highlights"
           className="rounded-3xl bg-surface p-7 sm:p-10 lg:p-12"
         >
-          <div className="text-xs font-semibold uppercase tracking-[0.06em] text-accent-android">
+          <div
+            className={`text-xs font-semibold uppercase tracking-[0.06em] ${accent.text}`}
+          >
             Key Highlights
           </div>
 
@@ -217,7 +296,7 @@ export function SpecimenDossier({
                 key={feature.title}
                 className="grid grid-cols-[2rem_1fr] gap-3 py-4 first:pt-0 last:pb-0"
               >
-                <span className="pt-0.5 font-mono text-xs font-medium text-accent-android">
+                <span className={`pt-0.5 font-mono text-xs font-medium ${accent.text}`}>
                   {formatArchiveIndex(idx)}
                 </span>
                 <div>

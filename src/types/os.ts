@@ -1,5 +1,7 @@
 export type AndroidEra = "genesis" | "holo" | "material" | "modern";
 export type IOSEra = "skeuomorphic" | "flat" | "custom" | "intelligence";
+export type WindowsEra = "dos-shell" | "dual-track" | "unified-nt" | "waas-ai";
+export type MacOSEra = "classic-mac" | "big-cats" | "california" | "silicon-glass";
 
 export type ChangelogCategory =
   | "UI"
@@ -32,18 +34,32 @@ export interface OSSupportStatus {
   detail: string;
 }
 
+export interface OSLineageTrack {
+  id: string;
+  label: string;
+}
+
+export interface OSSubVersion {
+  version: string;
+  span: string;
+  detail: string;
+}
+
 export interface OSVersion<TEra extends string = AndroidEra> {
-  id: string; // e.g., "android-1-0", "ios-7"
-  versionNumber: string; // e.g., "1.0", "4.4", "17", "26"
-  publicName: string; // e.g., "Android KitKat", "iOS 26"
-  shortName?: string; // e.g., "KitKat", "iOS 26"
-  internalCodename: string | null; // e.g., "Key Lime Pie", "Project Purple"
-  apiLevel?: string; // Android-specific API range (e.g., "API 19–20")
-  specValue?: string; // Generalized spec string for OSes without API levels
+  id: string; // e.g., "android-1-0", "ios-7", "win-95"
+  versionNumber: string; // e.g., "1.0", "4.4", "17", "26", "95", "11"
+  publicName: string; // e.g., "Android KitKat", "iOS 26", "Windows 95"
+  shortName?: string; // e.g., "KitKat", "iOS 26", "Windows 95"
+  internalCodename: string | null; // e.g., "Key Lime Pie", "Alpine", "Chicago"
+  apiLevel?: string; // Android-specific API range
+  specValue?: string; // Generalized spec string (SDK, kernel/build, etc.)
   releaseDate: string; // ISO "2008-09-23"
   releaseDateDisplay: string; // "23 Sep 2008"
+  endOfSupport?: string; // e.g., "Dec 31, 2001", "Active (26H2: Oct 10, 2028)"
   era: TEra;
-  flagshipDevice: string; // e.g., "HTC Dream (T-Mobile G1)", "iPhone 4"
+  lineageTrack?: OSLineageTrack;
+  subVersions?: readonly OSSubVersion[];
+  flagshipDevice: string; // Launch hardware or platform target
   supportStatus?: OSSupportStatus;
   versionJumpNote?: string;
   summary: string; // 2 concise editorial sentences
@@ -80,13 +96,19 @@ export interface OSCatalog<TEra extends string = string> {
   status: "archived" | "planned";
   accentColorVar: string;
   specFieldLabel: string;
-  specComparisonKind: "api" | "sdk";
+  specComparisonKind: "api" | "sdk" | "kernel";
   heroHeadline?: string;
   spanLabel: string;
   inceptionYear: string;
   tagline: string;
   architectureNote: string;
   namingShifts?: readonly OSNamingShift[];
+  parallelTracks?: readonly {
+    id: string;
+    label: string;
+    span: string;
+    description: string;
+  }[];
   eras: readonly OSEraDefinition[];
   versions: readonly OSVersion<TEra>[];
   upcomingMilestones?: readonly PlannedMilestonePreview[];

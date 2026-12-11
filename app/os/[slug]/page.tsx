@@ -6,7 +6,13 @@ import { ArchiveMasthead } from "@/src/components/ArchiveMasthead";
 import { ArrowUpRightIcon, ChevronLeftIcon } from "@/src/components/Icons";
 import { OSLogo } from "@/src/components/OSLogo";
 import { TimelineWorkbench } from "@/src/components/TimelineWorkbench";
-import { getOSCatalog, OS_CATALOGS } from "@/src/data/os";
+import { getArchivedCatalogs, getOSCatalog, OS_CATALOGS } from "@/src/data/os";
+import { getOSAccentClasses } from "@/src/lib/archive";
+import {
+  buildOSCatalogJsonLd,
+  buildPageMetadata,
+  serializeJsonLd,
+} from "@/src/lib/seo";
 
 interface OSPageProps {
   params: Promise<{ slug: string }>;
@@ -28,13 +34,25 @@ export async function generateMetadata({
   const catalog = getOSCatalog(slug);
 
   if (!catalog) {
-    return { title: "System Not Found" };
+    return buildPageMetadata({
+      title: "System Not Found",
+      description: "The requested operating system wing was not found.",
+      path: `/os/${slug}`,
+    });
   }
 
-  return {
-    title: `${catalog.name} (${catalog.spanLabel})`,
-    description: catalog.tagline,
-  };
+  return buildPageMetadata({
+    title: `${catalog.name} History (${catalog.spanLabel})`,
+    description: `${catalog.tagline} Complete release timeline, icons, launch hardware, and cultural context for ${catalog.name}.`,
+    path: `/os/${catalog.slug}`,
+    keywords: [
+      `${catalog.name} version history`,
+      `${catalog.name} timeline`,
+      `${catalog.name} releases`,
+      catalog.vendor,
+      "Time Machine",
+    ],
+  });
 }
 
 export default async function OSPage({ params }: OSPageProps) {
@@ -45,8 +63,15 @@ export default async function OSPage({ params }: OSPageProps) {
     notFound();
   }
 
+  const catalogJsonLd = buildOSCatalogJsonLd(catalog);
+
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink-primary">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(catalogJsonLd) }}
+      />
+
       <ArchiveMasthead catalogs={OS_CATALOGS} activeSlug={catalog.slug} />
 
       {catalog.status === "archived" ? (
@@ -133,20 +158,28 @@ export default async function OSPage({ params }: OSPageProps) {
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-surface p-7 sm:p-9">
             <div>
               <div className="font-display text-lg font-semibold text-ink-primary">
-                Explore the live Android collection today
+                Explore the live Android, iOS, Windows, and macOS collections today
               </div>
               <div className="mt-1 text-sm text-ink-secondary">
-                24 releases from Android 1.0 (2008) through Android 17 (2026) are available to browse and compare now.
+                {getArchivedCatalogs().reduce((sum, item) => sum + item.versions.length, 0)} major releases across Android (2008 – 2026), iOS (2007 – 2026), Windows (1985 – 2026), and macOS (1984 – 2026) are live to browse and compare now.
               </div>
             </div>
 
-            <Link
-              href="/os/android"
-              className="flex items-center gap-1.5 rounded-full bg-accent-android px-5 py-2.5 text-xs font-medium text-canvas transition-transform duration-150 hover:opacity-90 active:scale-[0.98]"
-            >
-              <span>Browse Android</span>
-              <ArrowUpRightIcon />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {getArchivedCatalogs().map((item) => {
+                const accent = getOSAccentClasses(item.slug);
+                return (
+                  <Link
+                    key={item.slug}
+                    href={`/os/${item.slug}`}
+                    className={`flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-medium text-canvas transition-transform duration-150 hover:opacity-90 active:scale-[0.98] ${accent.bg}`}
+                  >
+                    <span>{item.name}</span>
+                    <ArrowUpRightIcon />
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </main>
       )}

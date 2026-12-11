@@ -46,8 +46,8 @@ export function OSLogo({ slug, size = 18, className = "" }: OSLogoProps) {
             strokeWidth={1.7}
             strokeLinecap="round"
           />
-          <circle cx="9.6" cy="14" r="0.9" fill="#FFFFFF" />
-          <circle cx="14.4" cy="14" r="0.9" fill="#FFFFFF" />
+          <circle cx="9.6" cy="14" r="0.9" fill="var(--bg-canvas)" />
+          <circle cx="14.4" cy="14" r="0.9" fill="var(--bg-canvas)" />
         </svg>
       );
 

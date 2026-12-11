@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --bg-canvas: #FFFFFF;
   --bg-surface: #F5F5F7;
   --bg-well: #EBEBEF;
@@ -13,10 +14,56 @@
   --accent-android-soft: #EBF0EA;
   --accent-ios: #4B6584;
   --accent-ios-soft: #EBF0F5;
+  --accent-windows: #4F6D7A;
+  --accent-windows-soft: #EBF1F4;
+  --accent-macos: #6B5B73;
+  --accent-macos-soft: #F2EEF4;
   --accent-event: #B35D3E;
   --accent-event-soft: #F6ECE8;
   --accent-spec: #8C723E;
   --accent-spec-soft: #F5F0E4;
+  --emblem-ink: #1D1D1F;
+  --emblem-paper: #FFFFFF;
+  --emblem-stone: #EFEDE8;
+  --emblem-well: #EBEBEF;
+  --emblem-subtle: #E6E4DE;
+  --emblem-rib: #CFCBC2;
+  --emblem-mid: #5C5C60;
+  --emblem-bezel: #1D1D1F;
+  --emblem-on-solid: #FFFFFF;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0F0F11;
+  --bg-surface: #18181B;
+  --bg-well: #232327;
+  --border-hairline: #27272C;
+  --border-strong: #3A3A40;
+  --ink-primary: #F5F5F7;
+  --ink-secondary: #B4B4BA;
+  --ink-muted: #8E8E93;
+  --accent-android: #88B084;
+  --accent-android-soft: #1A241A;
+  --accent-ios: #84A3C4;
+  --accent-ios-soft: #19212A;
+  --accent-windows: #82A8B8;
+  --accent-windows-soft: #182328;
+  --accent-macos: #AC98B5;
+  --accent-macos-soft: #221D25;
+  --accent-event: #D48466;
+  --accent-event-soft: #281B16;
+  --accent-spec: #C4A76C;
+  --accent-spec-soft: #252014;
+  --emblem-ink: #F2F2F5;
+  --emblem-paper: #26262B;
+  --emblem-stone: #2B2B30;
+  --emblem-well: #1E1E22;
+  --emblem-subtle: #34343B;
+  --emblem-rib: #5E5E66;
+  --emblem-mid: #98989F;
+  --emblem-bezel: #2E2E35;
+  --emblem-on-solid: #FFFFFF;
 }
 
 @theme inline {
@@ -32,6 +79,10 @@
   --color-accent-android-soft: var(--accent-android-soft);
   --color-accent-ios: var(--accent-ios);
   --color-accent-ios-soft: var(--accent-ios-soft);
+  --color-accent-windows: var(--accent-windows);
+  --color-accent-windows-soft: var(--accent-windows-soft);
+  --color-accent-macos: var(--accent-macos);
+  --color-accent-macos-soft: var(--accent-macos-soft);
   --color-accent-event: var(--accent-event);
   --color-accent-event-soft: var(--accent-event-soft);
   --color-accent-spec: var(--accent-spec);
@@ -46,7 +97,6 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
-    color-scheme: light;
     overflow-x: clip;
   }
 
@@ -88,6 +138,20 @@
 .font-mono,
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+:root:not([data-theme="dark"]) .tm-theme-btn-light,
+:root[data-theme="dark"] .tm-theme-btn-dark {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+:root[data-theme="dark"] .tm-only-light {
+  display: none;
+}
+
+:root:not([data-theme="dark"]) .tm-only-dark {
+  display: none;
 }
 
 @keyframes tmFadeSettle {

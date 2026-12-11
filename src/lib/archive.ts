@@ -1,4 +1,47 @@
-import type { ChangelogCategory, OSCatalog, OSVersion } from "@/src/types/os";
+import type {
+  ChangelogCategory,
+  OSCatalog,
+  OSSlug,
+  OSVersion,
+} from "@/src/types/os";
+
+export interface OSAccentClasses {
+  text: string;
+  bg: string;
+  soft: string;
+}
+
+const ACCENT_BY_SLUG: Record<OSSlug, OSAccentClasses> = {
+  android: {
+    text: "text-accent-android",
+    bg: "bg-accent-android",
+    soft: "bg-accent-android-soft",
+  },
+  ios: {
+    text: "text-accent-ios",
+    bg: "bg-accent-ios",
+    soft: "bg-accent-ios-soft",
+  },
+  windows: {
+    text: "text-accent-windows",
+    bg: "bg-accent-windows",
+    soft: "bg-accent-windows-soft",
+  },
+  macos: {
+    text: "text-accent-macos",
+    bg: "bg-accent-macos",
+    soft: "bg-accent-macos-soft",
+  },
+  linux: {
+    text: "text-ink-primary",
+    bg: "bg-ink-primary",
+    soft: "bg-well",
+  },
+};
+
+export function getOSAccentClasses(slug: OSSlug): OSAccentClasses {
+  return ACCENT_BY_SLUG[slug];
+}
 
 export const CHANGELOG_CATEGORIES: readonly ChangelogCategory[] = [
   "UI",
@@ -68,11 +111,19 @@ export function filterVersions<TEra extends string>(
   query: string,
   eraFilter: string,
   sortOrder: SortOrder = "asc",
+  trackFilter: string = "ALL",
 ): OSVersion<TEra>[] {
   const normalizedQuery = query.trim().toLowerCase();
 
   const filtered = versions.filter((version) => {
     if (eraFilter !== "ALL" && version.era !== eraFilter) {
+      return false;
+    }
+
+    if (
+      trackFilter !== "ALL" &&
+      version.lineageTrack?.id !== trackFilter
+    ) {
       return false;
     }
 
@@ -87,6 +138,8 @@ export function filterVersions<TEra extends string>(
       version.internalCodename ?? "",
       version.apiLevel ?? "",
       version.specValue ?? "",
+      version.endOfSupport ?? "",
+      version.lineageTrack?.label ?? "",
       version.supportStatus?.label ?? "",
       version.supportStatus?.detail ?? "",
       version.releaseDate,
@@ -97,6 +150,11 @@ export function filterVersions<TEra extends string>(
       version.culturalEvent.headline,
       version.culturalEvent.year,
       version.culturalEvent.story,
+      ...(version.subVersions ?? []).flatMap((sv) => [
+        sv.version,
+        sv.span,
+        sv.detail,
+      ]),
       ...version.headlineFeatures.flatMap((feature) => [
         feature.title,
         feature.detail,
@@ -196,6 +254,14 @@ function formatEraLabel(era: string): string {
     flat: "Flat Design",
     custom: "Customization",
     intelligence: "Liquid Glass & AI",
+    "dos-shell": "DOS Graphical Shell",
+    "dual-track": "Dual-Track Split",
+    "unified-nt": "Unified NT Desktop",
+    "waas-ai": "WaaS & AI-Era PCs",
+    "classic-mac": "Classic Macintosh",
+    "big-cats": "Mac OS X Big Cats",
+    california: "California Landmarks",
+    "silicon-glass": "Apple Silicon & Liquid Glass",
   };
   if (customMap[era]) return customMap[era];
   if (!era) return era;
@@ -254,19 +320,35 @@ export function computeVersionDelta<TEra extends string>(
           ? "Same API generation"
           : `${Math.abs(jump)} ${Math.abs(jump) === 1 ? "API level" : "API levels"} apart`;
     }
+  } else if (catalog?.specComparisonKind === "kernel") {
+    const earlierTrack = earlier.lineageTrack?.label;
+    const laterTrack = later.lineageTrack?.label;
+    if (earlierTrack && laterTrack) {
+      specDeltaLabel =
+        earlierTrack === laterTrack
+          ? `Both on ${earlierTrack}`
+          : `${earlierTrack} to ${laterTrack}`;
+    }
   } else if (catalog?.versions && catalog.versions.length > 0) {
     const earlierIdx = catalog.versions.findIndex((v) => v.id === earlier.id);
     const laterIdx = catalog.versions.findIndex((v) => v.id === later.id);
     if (earlierIdx !== -1 && laterIdx !== -1) {
       const steps = Math.abs(laterIdx - earlierIdx);
+      const prevNum = Number.parseInt(earlier.versionNumber, 10);
+      const nextNum = Number.parseInt(later.versionNumber, 10);
       const hasYearJump =
-        Number.parseInt(earlier.versionNumber, 10) <= 18 &&
-        Number.parseInt(later.versionNumber, 10) >= 26;
-      specDeltaLabel = hasYearJump
-        ? `${steps} major releases apart (includes 18 to 26 year jump)`
-        : steps === 0
+        !Number.isNaN(prevNum) &&
+        !Number.isNaN(nextNum) &&
+        prevNum <= 18 &&
+        nextNum >= 26;
+      const prevBranchLabel =
+        later.id.startsWith("mac-os-") ? "15" : "18";
+      specDeltaLabel =
+        steps === 0
           ? "Same major release"
-          : `${steps} major ${steps === 1 ? "release" : "releases"} apart`;
+          : `${steps} major ${steps === 1 ? "release" : "releases"} apart${
+              hasYearJump ? ` (includes ${prevBranchLabel} to 26 year jump)` : ""
+            }`;
     }
   }
 

@@ -5,16 +5,39 @@ import { ArchiveMasthead } from "@/src/components/ArchiveMasthead";
 import { ArrowUpRightIcon } from "@/src/components/Icons";
 import { OSLogo } from "@/src/components/OSLogo";
 import { OS_CATALOGS } from "@/src/data/os";
+import { getOSAccentClasses } from "@/src/lib/archive";
+import {
+  buildDirectoryJsonLd,
+  buildPageMetadata,
+  serializeJsonLd,
+} from "@/src/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "All Operating Systems",
   description:
-    "Explore the operating systems archived in Time Machine, beginning with Android and expanding across iOS, Windows, macOS, and Linux.",
-};
+    "Browse every operating system wing in Time Machine: Android (2008–2026), iOS (2007–2026), Microsoft Windows (1985–2026), macOS (1984–2026), and Linux.",
+  path: "/systems",
+  keywords: [
+    "All Operating Systems",
+    "Android timeline",
+    "iOS timeline",
+    "Windows timeline",
+    "macOS timeline",
+    "Linux timeline",
+    "Time Machine archive",
+  ],
+});
 
 export default function SystemsPage() {
+  const directoryJsonLd = buildDirectoryJsonLd(OS_CATALOGS);
+
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink-primary">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(directoryJsonLd) }}
+      />
+
       <ArchiveMasthead catalogs={OS_CATALOGS} activeSlug="systems" />
 
       <main className="w-full flex-1 px-4 py-10 sm:px-8 lg:px-14 lg:py-14 xl:px-20">
@@ -33,6 +56,7 @@ export default function SystemsPage() {
         <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {OS_CATALOGS.map((catalog) => {
             const isArchived = catalog.status === "archived";
+            const accent = getOSAccentClasses(catalog.slug);
             const href = `/os/${catalog.slug}`;
 
             return (
@@ -45,7 +69,7 @@ export default function SystemsPage() {
                   <div className="flex items-center justify-between gap-3">
                     <div
                       className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-canvas transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 ${
-                        isArchived ? "text-accent-android" : "text-ink-primary"
+                        isArchived ? accent.text : "text-ink-primary"
                       }`}
                     >
                       <OSLogo slug={catalog.slug} size={28} />
@@ -54,7 +78,7 @@ export default function SystemsPage() {
                     <span
                       className={`rounded-full px-3 py-1 text-xs font-medium ${
                         isArchived
-                          ? "bg-accent-android-soft text-accent-android"
+                          ? `${accent.soft} ${accent.text}`
                           : "bg-canvas text-ink-muted"
                       }`}
                     >

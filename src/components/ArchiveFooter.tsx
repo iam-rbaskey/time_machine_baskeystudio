@@ -8,7 +8,7 @@ export function ArchiveFooter({
   contextLabel = "Technology & Operating System Archive",
 }: ArchiveFooterProps) {
   return (
-    <footer className="border-t border-hairline bg-surface">
+    <footer className="border-t border-hairline bg-surface transition-colors duration-200">
       <div className="flex w-full flex-col gap-4 px-4 py-6 text-xs text-ink-muted sm:px-8 md:flex-row md:items-center md:justify-between lg:px-14 xl:px-20">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-medium text-ink-primary">Time Machine</span>
@@ -36,7 +36,25 @@ export function ArchiveFooter({
             href="/os/android"
             className="transition-colors hover:text-ink-primary"
           >
-            Android History
+            Android
+          </Link>
+          <Link
+            href="/os/ios"
+            className="transition-colors hover:text-ink-primary"
+          >
+            iOS
+          </Link>
+          <Link
+            href="/os/windows"
+            className="transition-colors hover:text-ink-primary"
+          >
+            Windows
+          </Link>
+          <Link
+            href="/os/macos"
+            className="transition-colors hover:text-ink-primary"
+          >
+            macOS
           </Link>
           <Link
             href="/systems"

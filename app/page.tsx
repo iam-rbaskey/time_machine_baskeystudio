@@ -1,10 +1,44 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArchiveFooter } from "@/src/components/ArchiveFooter";
 import { ArchiveMasthead } from "@/src/components/ArchiveMasthead";
 import { ArrowUpRightIcon, ChevronRightIcon } from "@/src/components/Icons";
-import { LandingArchivePreview } from "@/src/components/LandingArchivePreview";
+import {
+  type FeaturedOSCollection,
+  LandingArchivePreview,
+} from "@/src/components/LandingArchivePreview";
 import { OSLogo } from "@/src/components/OSLogo";
-import { ANDROID_CATALOG, OS_CATALOGS } from "@/src/data/os";
+import {
+  ANDROID_CATALOG,
+  getArchivedCatalogs,
+  IOS_CATALOG,
+  MACOS_CATALOG,
+  OS_CATALOGS,
+  WINDOWS_CATALOG,
+} from "@/src/data/os";
+import { getOSAccentClasses } from "@/src/lib/archive";
+import {
+  buildHomeJsonLd,
+  buildPageMetadata,
+  serializeJsonLd,
+} from "@/src/lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Time Machine · Operating Systems & Software History",
+  description:
+    "A curated digital museum by BASKEYS STUDIO preserving the milestones, visual emblems, hardware pairings, and cultural moments of Android, iOS, Windows, macOS, and computing history.",
+  path: "/",
+  keywords: [
+    "Time Machine",
+    "Operating System History",
+    "Android History 1.0 to 17",
+    "iOS History 1 to 27",
+    "Windows History 1.0 to 11",
+    "macOS History System 1 to 27",
+    "Software Archive",
+    "BASKEYS STUDIO",
+  ],
+});
 
 const FEATURED_ANDROID_IDS = [
   "android-1-0",
@@ -13,6 +47,33 @@ const FEATURED_ANDROID_IDS = [
   "android-5-0",
   "android-12",
   "android-17",
+] as const;
+
+const FEATURED_IOS_IDS = [
+  "ios-1",
+  "ios-4",
+  "ios-7",
+  "ios-11",
+  "ios-26",
+  "ios-27",
+] as const;
+
+const FEATURED_WINDOWS_IDS = [
+  "win-1-0",
+  "win-95",
+  "win-xp",
+  "win-7",
+  "win-10",
+  "win-11",
+] as const;
+
+const FEATURED_MACOS_IDS = [
+  "mac-system-1",
+  "mac-os-x-10-0",
+  "mac-os-x-10-4",
+  "mac-os-10-14",
+  "mac-os-11",
+  "mac-os-27",
 ] as const;
 
 const FUTURE_TECH_COLLECTIONS = [
@@ -47,12 +108,52 @@ const FUTURE_TECH_COLLECTIONS = [
 ] as const;
 
 export default function LandingPage() {
-  const featuredVersions = FEATURED_ANDROID_IDS.map((id) =>
-    ANDROID_CATALOG.versions.find((item) => item.id === id),
-  ).filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const archivedCatalogs = getArchivedCatalogs();
+  const totalLiveReleases = archivedCatalogs.reduce(
+    (sum, catalog) => sum + catalog.versions.length,
+    0,
+  );
+
+  const featuredCollections: FeaturedOSCollection[] = [
+    {
+      slug: "android",
+      name: ANDROID_CATALOG.name,
+      versions: FEATURED_ANDROID_IDS.map((id) =>
+        ANDROID_CATALOG.versions.find((item) => item.id === id),
+      ).filter((item): item is NonNullable<typeof item> => Boolean(item)),
+    },
+    {
+      slug: "ios",
+      name: IOS_CATALOG.name,
+      versions: FEATURED_IOS_IDS.map((id) =>
+        IOS_CATALOG.versions.find((item) => item.id === id),
+      ).filter((item): item is NonNullable<typeof item> => Boolean(item)),
+    },
+    {
+      slug: "windows",
+      name: WINDOWS_CATALOG.name,
+      versions: FEATURED_WINDOWS_IDS.map((id) =>
+        WINDOWS_CATALOG.versions.find((item) => item.id === id),
+      ).filter((item): item is NonNullable<typeof item> => Boolean(item)),
+    },
+    {
+      slug: "macos",
+      name: MACOS_CATALOG.name,
+      versions: FEATURED_MACOS_IDS.map((id) =>
+        MACOS_CATALOG.versions.find((item) => item.id === id),
+      ).filter((item): item is NonNullable<typeof item> => Boolean(item)),
+    },
+  ];
+
+  const homeJsonLd = buildHomeJsonLd(OS_CATALOGS);
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink-primary">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd) }}
+      />
+
       <ArchiveMasthead catalogs={OS_CATALOGS} activeSlug="home" />
 
       <main className="flex w-full flex-1 flex-col gap-10 px-4 py-10 sm:px-8 lg:gap-14 lg:px-14 lg:py-16 xl:px-20">
@@ -87,15 +188,39 @@ export default function LandingPage() {
                   href="/os/android"
                   className="inline-flex items-center gap-1.5 rounded-full bg-ink-primary px-6 py-3 text-sm font-medium text-canvas transition-transform duration-150 hover:opacity-90 active:scale-[0.98]"
                 >
-                  <span>Explore Android (1.0 – 17)</span>
+                  <span>Explore Android</span>
+                  <ChevronRightIcon />
+                </Link>
+
+                <Link
+                  href="/os/ios"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-strong bg-canvas px-6 py-3 text-sm font-medium text-ink-primary transition-colors hover:border-ink-primary hover:bg-surface"
+                >
+                  <span>Explore iOS</span>
+                  <ChevronRightIcon />
+                </Link>
+
+                <Link
+                  href="/os/windows"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-strong bg-canvas px-6 py-3 text-sm font-medium text-ink-primary transition-colors hover:border-ink-primary hover:bg-surface"
+                >
+                  <span>Explore Windows</span>
+                  <ChevronRightIcon />
+                </Link>
+
+                <Link
+                  href="/os/macos"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-strong bg-canvas px-6 py-3 text-sm font-medium text-ink-primary transition-colors hover:border-ink-primary hover:bg-surface"
+                >
+                  <span>Explore macOS</span>
                   <ChevronRightIcon />
                 </Link>
 
                 <Link
                   href="/systems"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-strong bg-canvas px-6 py-3 text-sm font-medium text-ink-primary transition-colors hover:border-ink-primary hover:bg-surface"
+                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-medium text-ink-secondary transition-colors hover:text-ink-primary"
                 >
-                  <span>Browse All Wings</span>
+                  <span>All Wings</span>
                   <ArrowUpRightIcon />
                 </Link>
               </div>
@@ -105,28 +230,28 @@ export default function LandingPage() {
           <div className="mt-10 grid grid-cols-2 gap-4 lg:mt-12 lg:grid-cols-4">
             <div className="flex min-h-[140px] flex-col items-center justify-center rounded-2xl bg-surface p-5 text-center sm:min-h-[152px] sm:p-6">
               <div className="font-display text-3xl font-semibold tracking-[-0.04em] text-ink-primary tabular-nums sm:text-4xl lg:text-5xl">
-                24
+                {totalLiveReleases}
               </div>
               <div className="mt-2 text-xs font-medium text-ink-secondary sm:text-sm">
-                Android Releases Live
+                Releases Live Now
               </div>
             </div>
 
             <div className="flex min-h-[140px] flex-col items-center justify-center rounded-2xl bg-surface p-5 text-center sm:min-h-[152px] sm:p-6">
               <div className="whitespace-nowrap font-display text-2xl font-semibold tracking-[-0.04em] text-ink-primary tabular-nums sm:text-4xl lg:text-5xl">
-                2008–26
+                1984–26
               </div>
               <div className="mt-2 text-xs font-medium text-ink-secondary sm:text-sm">
-                Eighteen Years Tracked
+                Forty-Two Years Tracked
               </div>
             </div>
 
             <div className="flex min-h-[140px] flex-col items-center justify-center rounded-2xl bg-surface p-5 text-center sm:min-h-[152px] sm:p-6">
               <div className="font-display text-3xl font-semibold tracking-[-0.04em] text-ink-primary tabular-nums sm:text-4xl lg:text-5xl">
-                5
+                {archivedCatalogs.length} of {OS_CATALOGS.length}
               </div>
               <div className="mt-2 text-xs font-medium text-ink-secondary sm:text-sm">
-                Operating System Wings
+                Android, iOS, Windows & macOS
               </div>
             </div>
 
@@ -141,7 +266,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <LandingArchivePreview featuredVersions={featuredVersions} />
+        <LandingArchivePreview collections={featuredCollections} />
 
         <section
           aria-label="Why Time Machine exists"
@@ -166,7 +291,7 @@ export default function LandingPage() {
                   Visual Iconography
                 </div>
                 <div className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                  Custom vector emblems crafted for every release milestone.
+                  Custom vector emblems crafted for every Android, iOS, Windows, and macOS milestone.
                 </div>
               </div>
               <div className="rounded-2xl bg-canvas p-4">
@@ -174,7 +299,7 @@ export default function LandingPage() {
                   Side-by-Side Diffs
                 </div>
                 <div className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                  Compare any two generations across years, APIs, and hardware.
+                  Compare generations across years, kernel tracks, and launch hardware.
                 </div>
               </div>
             </div>
@@ -189,7 +314,7 @@ export default function LandingPage() {
                 Starting with Operating Systems. Built for all of tech history.
               </h2>
               <p className="mt-4 text-sm leading-[1.7] text-ink-secondary sm:text-base">
-                Android is the first complete wing in Time Machine, with iOS, Windows, macOS, and Linux actively structured next. Beyond operating systems, the archive is built to welcome histories of web browsers, creative software, developer platforms, and defining consumer hardware.
+                Android, iOS, Microsoft Windows, and macOS are now live in Time Machine, with Linux structured next. Beyond operating systems, the archive is designed to welcome histories of web browsers, creative software, developer platforms, and defining consumer hardware.
               </p>
             </div>
 
@@ -222,7 +347,7 @@ export default function LandingPage() {
                 Operating System Wings
               </h2>
               <p className="mt-1 text-sm text-ink-secondary">
-                Android is open to browse today, with four major systems queued next
+                Android, iOS, Windows, and macOS are live today, with Linux queued next
               </p>
             </div>
 
@@ -238,6 +363,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {OS_CATALOGS.map((catalog) => {
               const isArchived = catalog.status === "archived";
+              const accent = getOSAccentClasses(catalog.slug);
               return (
                 <Link
                   key={catalog.slug}
@@ -248,7 +374,7 @@ export default function LandingPage() {
                     <div className="flex items-center justify-between gap-2">
                       <div
                         className={`flex h-12 w-12 items-center justify-center rounded-xl bg-canvas transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 ${
-                          isArchived ? "text-accent-android" : "text-ink-primary"
+                          isArchived ? accent.text : "text-ink-primary"
                         }`}
                       >
                         <OSLogo slug={catalog.slug} size={24} />
@@ -257,7 +383,7 @@ export default function LandingPage() {
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                           isArchived
-                            ? "bg-accent-android-soft text-accent-android"
+                            ? `${accent.soft} ${accent.text}`
                             : "bg-canvas text-ink-muted"
                         }`}
                       >

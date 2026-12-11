@@ -21,6 +21,9 @@ import {
   extractReleaseYear,
   filterVersions,
   getAdjacentVersions,
+  getOSAccentClasses,
+  getVersionShortName,
+  getVersionSpecValue,
   type SortOrder,
 } from "@/src/lib/archive";
 import type { ChangelogCategory, OSCatalog, OSVersion } from "@/src/types/os";
@@ -34,6 +37,7 @@ type ViewMode = "story" | "gallery";
 export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
   const [query, setQuery] = useState("");
   const [eraFilter, setEraFilter] = useState<string>("ALL");
+  const [trackFilter, setTrackFilter] = useState<string>("ALL");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
   const [viewMode, setViewMode] = useState<ViewMode>("story");
   const [changelogFilter, setChangelogFilter] = useState<
@@ -49,6 +53,11 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
   const stripScrollRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const hasHydratedUrlRef = useRef(false);
+
+  const accent = getOSAccentClasses(catalog.slug);
+  const accentText = accent.text;
+  const accentBg = accent.bg;
+  const accentSoft = accent.soft;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -79,8 +88,15 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
   }, [catalog.eras]);
 
   const filteredVersions = useMemo(
-    () => filterVersions(catalog.versions, query, eraFilter, sortOrder),
-    [catalog.versions, query, eraFilter, sortOrder],
+    () =>
+      filterVersions(
+        catalog.versions,
+        query,
+        eraFilter,
+        sortOrder,
+        trackFilter,
+      ),
+    [catalog.versions, query, eraFilter, sortOrder, trackFilter],
   );
 
   const activeVersion: OSVersion<string> | undefined = useMemo(() => {
@@ -181,6 +197,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
   const handleResetFilters = useCallback(() => {
     setQuery("");
     setEraFilter("ALL");
+    setTrackFilter("ALL");
     setChangelogFilter("ALL");
   }, []);
 
@@ -252,12 +269,15 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
       <section className="w-full px-4 pb-8 pt-10 sm:px-8 lg:px-14 lg:pt-12 xl:px-20">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-android">
+            <div
+              className={`text-xs font-semibold uppercase tracking-[0.08em] ${accentText}`}
+            >
               {catalog.name} · {catalog.spanLabel} · {catalog.versions.length} Releases
             </div>
 
             <h2 className="mt-2 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-ink-primary sm:text-5xl lg:text-6xl">
-              Every {catalog.name} release from 1.0 to today.
+              {catalog.heroHeadline ??
+                `Every ${catalog.name} release from ${catalog.inceptionYear} to today.`}
             </h2>
 
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
@@ -277,7 +297,8 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
             >
               {catalog.versions.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.publicName} ({item.versionNumber}) · {extractReleaseYear(item.releaseDate)}
+                  {item.publicName} ({item.versionNumber}) ·{" "}
+                  {extractReleaseYear(item.releaseDate)}
                 </option>
               ))}
             </select>
@@ -287,7 +308,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
               onClick={handleOpenCompare}
               className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-all duration-150 active:scale-[0.97] sm:text-sm ${
                 compareIds.length === 2
-                  ? "bg-accent-android text-canvas"
+                  ? `${accentBg} text-canvas`
                   : "bg-ink-primary text-canvas hover:opacity-90"
               }`}
             >
@@ -419,13 +440,51 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
             {activeEraMeta.description}
           </p>
         ) : null}
+
+        {catalog.parallelTracks && catalog.parallelTracks.length > 0 ? (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-ink-muted">
+              Kernel Track:
+            </span>
+            <button
+              type="button"
+              onClick={() => setTrackFilter("ALL")}
+              aria-pressed={trackFilter === "ALL"}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                trackFilter === "ALL"
+                  ? "bg-ink-primary text-canvas"
+                  : "bg-surface text-ink-secondary hover:bg-well hover:text-ink-primary"
+              }`}
+            >
+              All Tracks
+            </button>
+            {catalog.parallelTracks.map((track) => {
+              const isSelected = trackFilter === track.id;
+              return (
+                <button
+                  key={track.id}
+                  type="button"
+                  onClick={() => setTrackFilter(track.id)}
+                  aria-pressed={isSelected}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    isSelected
+                      ? `${accentBg} text-canvas`
+                      : "bg-surface text-ink-secondary hover:bg-well hover:text-ink-primary"
+                  }`}
+                >
+                  {track.label}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
       </section>
 
       {compareIds.length > 0 ? (
-        <div className="w-full bg-accent-android-soft px-4 py-3 sm:px-8 lg:px-14 xl:px-20">
+        <div className={`w-full px-4 py-3 sm:px-8 lg:px-14 xl:px-20 ${accentSoft}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-primary">
-              <span className="text-accent-android">Compare queue:</span>
+              <span className={accentText}>Compare queue:</span>
               {compareIds.map((id) => {
                 const item = catalog.versions.find((v) => v.id === id);
                 if (!item) return null;
@@ -449,7 +508,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
               <button
                 type="button"
                 onClick={handleOpenCompare}
-                className="rounded-full bg-accent-android px-3.5 py-1.5 text-xs font-medium text-canvas hover:opacity-90"
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium text-canvas hover:opacity-90 ${accentBg}`}
               >
                 Compare Now
               </button>
@@ -492,6 +551,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                 >
                   {filteredVersions.map((version) => {
                     const isActive = version.id === activeVersion?.id;
+                    const shortLabel = getVersionShortName(version, catalog.name);
                     return (
                       <button
                         key={version.id}
@@ -517,7 +577,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                             versionNumber={version.versionNumber}
                             size="sm"
                             className={`transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 ${
-                              isActive ? "bg-accent-android-soft" : ""
+                              isActive ? accentSoft : ""
                             }`}
                           />
                           <span className="font-mono text-[11px] text-ink-muted">
@@ -527,10 +587,18 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
 
                         <div className="w-full">
                           <div className="truncate font-display text-xs font-semibold text-ink-primary">
-                            {version.publicName.replace(/^Android\s+/, "")}
+                            {shortLabel}
                           </div>
-                          <div className="mt-0.5 truncate font-mono text-[11px] text-ink-muted">
-                            v{version.versionNumber}
+                          <div className="mt-0.5 flex items-center justify-between gap-1 font-mono text-[11px] text-ink-muted">
+                            <span>v{version.versionNumber}</span>
+                            {version.supportStatus?.state ===
+                            "extended-security" ? (
+                              <span className={accentText}>LTS</span>
+                            ) : version.lineageTrack?.id === "nt-parallel" ? (
+                              <span className={accentText}>NT</span>
+                            ) : version.lineageTrack?.id === "win9x" ? (
+                              <span className="text-accent-spec">9x</span>
+                            ) : null}
                           </div>
                         </div>
                       </button>
@@ -552,7 +620,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
             {filteredVersions.length > 0 ? (
               <div className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-well">
                 <div
-                  className="h-full bg-accent-android transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className={`h-full transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${accentBg}`}
                   style={{
                     width: `${Math.round(
                       (activeSpecimenNumber / catalog.versions.length) * 100,
@@ -583,8 +651,8 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                         aria-pressed={isActiveQueued}
                         className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${
                           isActiveQueued
-                            ? "bg-accent-android text-canvas"
-                            : "bg-canvas text-ink-primary border border-strong hover:border-ink-primary"
+                            ? `${accentBg} text-canvas`
+                            : "border border-strong bg-canvas text-ink-primary hover:border-ink-primary"
                         }`}
                       >
                         {isActiveQueued ? "Queued for Compare" : "Add to Compare"}
@@ -654,6 +722,43 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                   }
                 />
 
+                {catalog.namingShifts && catalog.namingShifts.length > 0 ? (
+                  <section
+                    aria-label="Naming and platform shifts"
+                    className="w-full px-4 pb-6 sm:px-8 lg:px-14 xl:px-20"
+                  >
+                    <div className="rounded-3xl bg-surface p-6 sm:p-10 lg:p-12">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+                          How {catalog.name} naming evolved
+                        </h2>
+                        <span className="text-xs text-ink-muted">
+                          {catalog.architectureNote}
+                        </span>
+                      </div>
+
+                      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+                        {catalog.namingShifts.map((shift) => (
+                          <div
+                            key={shift.label}
+                            className="rounded-2xl bg-canvas p-5"
+                          >
+                            <div className={`font-mono text-xs font-medium ${accentText}`}>
+                              {shift.span}
+                            </div>
+                            <h3 className="mt-1.5 font-display text-lg font-semibold text-ink-primary">
+                              {shift.label}
+                            </h3>
+                            <p className="mt-2 text-xs leading-relaxed text-ink-secondary sm:text-sm">
+                              {shift.detail}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+                ) : null}
+
                 {firstRelease && latestRelease ? (
                   <section
                     aria-label="Compare generations"
@@ -673,7 +778,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                               : activeVersion.id,
                           )
                         }
-                        className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent-android hover:underline"
+                        className={`mt-3 inline-flex items-center gap-1 text-sm font-medium hover:underline ${accentText}`}
                       >
                         <span>
                           Compare {firstRelease.publicName} with{" "}
@@ -706,7 +811,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                             <p className="mt-1 font-mono text-xs text-ink-muted">
                               Version {item.versionNumber} ·{" "}
                               {extractReleaseYear(item.releaseDate)} ·{" "}
-                              {item.apiLevel}
+                              {getVersionSpecValue(item)}
                             </p>
                             <p className="mt-2 text-xs text-ink-secondary">
                               {item.flagshipDevice}
@@ -786,7 +891,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                       </h3>
 
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
-                        <span className="font-mono text-accent-android">
+                        <span className={`font-mono ${accentText}`}>
                           v{version.versionNumber}
                         </span>
                         {version.internalCodename ? (
@@ -796,6 +901,12 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                           </>
                         ) : null}
                       </div>
+
+                      {version.supportStatus?.state === "extended-security" ? (
+                        <div className={`mt-2 text-[11px] font-medium ${accentText}`}>
+                          {version.supportStatus.label}
+                        </div>
+                      ) : null}
 
                       <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-ink-secondary">
                         {version.summary}
@@ -820,7 +931,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                         aria-pressed={isQueued}
                         className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                           isQueued
-                            ? "bg-accent-android text-canvas"
+                            ? `${accentBg} text-canvas`
                             : "bg-canvas text-ink-secondary hover:text-ink-primary"
                         }`}
                       >

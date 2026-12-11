@@ -4,27 +4,59 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRightIcon, ChevronRightIcon } from "@/src/components/Icons";
 import { ReleaseEmblem } from "@/src/components/ReleaseEmblem";
-import { extractReleaseYear, formatLongReleaseDate } from "@/src/lib/archive";
-import type { OSVersion } from "@/src/types/os";
+import {
+  extractReleaseYear,
+  formatLongReleaseDate,
+  getOSAccentClasses,
+  getVersionSpecValue,
+} from "@/src/lib/archive";
+import type { OSSlug, OSVersion } from "@/src/types/os";
+
+export interface FeaturedOSCollection {
+  slug: OSSlug;
+  name: string;
+  versions: readonly OSVersion<string>[];
+}
 
 interface LandingArchivePreviewProps {
-  featuredVersions: readonly OSVersion<string>[];
+  collections: readonly FeaturedOSCollection[];
 }
 
 export function LandingArchivePreview({
-  featuredVersions,
+  collections,
 }: LandingArchivePreviewProps) {
-  const [activeId, setActiveId] = useState<string>(
-    featuredVersions[2]?.id ?? featuredVersions[0]?.id ?? "",
+  const [activeSlug, setActiveSlug] = useState<OSSlug>(
+    collections[0]?.slug ?? "android",
   );
 
-  const active =
-    featuredVersions.find((item) => item.id === activeId) ??
-    featuredVersions[0];
+  const activeCollection =
+    collections.find((item) => item.slug === activeSlug) ?? collections[0];
 
-  if (!active) {
+  const [selectedIdsBySlug, setSelectedIdsBySlug] = useState<
+    Partial<Record<OSSlug, string>>
+  >(() => {
+    const initial: Partial<Record<OSSlug, string>> = {};
+    for (const col of collections) {
+      initial[col.slug] = col.versions[2]?.id ?? col.versions[0]?.id;
+    }
+    return initial;
+  });
+
+  if (!activeCollection || activeCollection.versions.length === 0) {
     return null;
   }
+
+  const activeId =
+    selectedIdsBySlug[activeCollection.slug] ??
+    activeCollection.versions[0].id;
+
+  const active =
+    activeCollection.versions.find((item) => item.id === activeId) ??
+    activeCollection.versions[0];
+
+  const accent = getOSAccentClasses(activeCollection.slug);
+  const accentText = accent.text;
+  const accentSoft = accent.soft;
 
   return (
     <section
@@ -33,11 +65,42 @@ export function LandingArchivePreview({
     >
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-6">
-          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-android">
-            Interactive Preview · Android Collection
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              className={`text-xs font-semibold uppercase tracking-[0.08em] ${accentText}`}
+            >
+              Interactive Preview · {activeCollection.name}
+            </div>
+
+            {collections.length > 1 ? (
+              <div
+                role="group"
+                aria-label="Select archive wing"
+                className="flex rounded-full bg-canvas p-1"
+              >
+                {collections.map((col) => {
+                  const isCurrent = col.slug === activeCollection.slug;
+                  return (
+                    <button
+                      key={col.slug}
+                      type="button"
+                      onClick={() => setActiveSlug(col.slug)}
+                      aria-pressed={isCurrent}
+                      className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
+                        isCurrent
+                          ? "bg-ink-primary text-canvas"
+                          : "text-ink-secondary hover:text-ink-primary"
+                      }`}
+                    >
+                      {col.name}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
 
-          <h2 className="mt-2 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-ink-primary sm:text-4xl lg:text-5xl">
+          <h2 className="mt-3 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-ink-primary sm:text-4xl lg:text-5xl">
             Pick an era. Step inside the release.
           </h2>
 
@@ -47,10 +110,10 @@ export function LandingArchivePreview({
 
           <div
             role="tablist"
-            aria-label="Featured Android milestones"
+            aria-label={`Featured ${activeCollection.name} milestones`}
             className="mt-7 grid grid-cols-3 gap-2.5 sm:grid-cols-6"
           >
-            {featuredVersions.map((version) => {
+            {activeCollection.versions.map((version) => {
               const isSelected = version.id === active.id;
               return (
                 <button
@@ -58,7 +121,12 @@ export function LandingArchivePreview({
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => setActiveId(version.id)}
+                  onClick={() =>
+                    setSelectedIdsBySlug((prev) => ({
+                      ...prev,
+                      [activeCollection.slug]: version.id,
+                    }))
+                  }
                   className={`group flex flex-col items-center gap-2 rounded-2xl border p-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] ${
                     isSelected
                       ? "border-ink-primary bg-canvas"
@@ -70,7 +138,7 @@ export function LandingArchivePreview({
                     versionNumber={version.versionNumber}
                     size="sm"
                     className={`transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 ${
-                      isSelected ? "bg-accent-android-soft" : ""
+                      isSelected ? accentSoft : ""
                     }`}
                   />
                   <span className="font-mono text-[11px] font-medium text-ink-primary">
@@ -98,12 +166,13 @@ export function LandingArchivePreview({
                 </div>
                 <div>
                   <div className="font-mono text-xs text-ink-muted">
-                    {formatLongReleaseDate(active.releaseDate)} · {active.apiLevel}
+                    {formatLongReleaseDate(active.releaseDate)} ·{" "}
+                    {getVersionSpecValue(active)}
                   </div>
                   <h3 className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-3xl">
                     {active.publicName}
                   </h3>
-                  <div className="mt-0.5 text-xs font-medium text-accent-android">
+                  <div className={`mt-0.5 text-xs font-medium ${accentText}`}>
                     {active.flagshipDevice}
                   </div>
                 </div>
@@ -129,15 +198,15 @@ export function LandingArchivePreview({
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5">
               <Link
-                href={`/os/android?v=${active.id}`}
+                href={`/os/${activeCollection.slug}?v=${active.id}`}
                 className="inline-flex items-center gap-1.5 rounded-full bg-ink-primary px-4 py-2 text-xs font-medium text-canvas transition-transform duration-150 active:scale-[0.98]"
               >
-                <span>Open in Android Timeline</span>
+                <span>Open in {activeCollection.name} Timeline</span>
                 <ChevronRightIcon />
               </Link>
 
               <Link
-                href={`/os/android/${active.id}`}
+                href={`/os/${activeCollection.slug}/${active.id}`}
                 className="inline-flex items-center gap-1 text-xs font-medium text-ink-secondary transition-colors hover:text-ink-primary"
               >
                 <span>Standalone Page</span>

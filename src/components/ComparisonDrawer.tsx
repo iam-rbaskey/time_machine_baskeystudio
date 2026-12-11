@@ -6,6 +6,8 @@ import {
   CHANGELOG_CATEGORY_LABELS,
   computeVersionDelta,
   formatLongReleaseDate,
+  getOSAccentClasses,
+  getVersionSpecValue,
 } from "@/src/lib/archive";
 import type { OSCatalog, OSVersion } from "@/src/types/os";
 
@@ -36,8 +38,9 @@ export function ComparisonDrawer({
     allVersions.find((item) => item.id === secondId) ??
     allVersions[allVersions.length - 1];
 
-  const delta = computeVersionDelta(first, second);
+  const delta = computeVersionDelta(first, second, catalog);
   const columns = [delta.earlier, delta.later] as const;
+  const accentText = getOSAccentClasses(catalog.slug).text;
 
   return (
     <div
@@ -49,9 +52,9 @@ export function ComparisonDrawer({
       <div className="border-b border-hairline bg-canvas px-4 py-4 sm:px-8 lg:px-14 xl:px-20">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <CompareSplitIcon className="text-accent-android" />
+            <CompareSplitIcon className={accentText} />
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-ink-primary">
-              Compare Releases
+              Compare {catalog.name} Releases
             </h2>
             <span className="hidden text-sm text-ink-muted sm:inline">
               · {delta.earlier.publicName} and {delta.later.publicName}
@@ -134,12 +137,12 @@ export function ComparisonDrawer({
             <div className="rounded-2xl bg-surface p-5">
               <div className="text-xs text-ink-muted">{catalog.specFieldLabel}</div>
               <div className="mt-1.5 font-display text-lg font-semibold text-accent-spec">
-                {delta.apiDeltaLabel}
+                {delta.specDeltaLabel}
               </div>
             </div>
             <div className="rounded-2xl bg-surface p-5">
               <div className="text-xs text-ink-muted">Era Progression</div>
-              <div className="mt-1.5 font-display text-lg font-semibold text-accent-android">
+              <div className={`mt-1.5 font-display text-lg font-semibold ${accentText}`}>
                 {delta.eraTransitionLabel}
               </div>
             </div>
@@ -174,11 +177,11 @@ export function ComparisonDrawer({
                       {item.publicName}
                     </h3>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
-                      <span className="font-mono text-accent-android">
+                      <span className={`font-mono ${accentText}`}>
                         Version {item.versionNumber}
                       </span>
                       <span>·</span>
-                      <span>{item.apiLevel}</span>
+                      <span>{getVersionSpecValue(item)}</span>
                       <span>·</span>
                       <span>{item.flagshipDevice}</span>
                     </div>

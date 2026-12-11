@@ -10,11 +10,18 @@ import {
   getOSVersion,
   OS_CATALOGS,
 } from "@/src/data/os";
-import { getAdjacentVersions } from "@/src/lib/archive";
+import { getAdjacentVersions, getVersionSpecValue } from "@/src/lib/archive";
+import {
+  buildPageMetadata,
+  buildVersionJsonLd,
+  serializeJsonLd,
+} from "@/src/lib/seo";
 
 interface SpecimenPageProps {
   params: Promise<{ slug: string; versionId: string }>;
 }
+
+export const instant = false;
 
 export function generateStaticParams() {
   return getArchivedCatalogs().flatMap((catalog) =>
@@ -32,13 +39,28 @@ export async function generateMetadata({
   const match = getOSVersion(slug, versionId);
 
   if (!match) {
-    return { title: "Release Not Found" };
+    return buildPageMetadata({
+      title: "Release Not Found",
+      description: "The requested release dossier could not be found.",
+      path: `/os/${slug}/${versionId}`,
+    });
   }
 
-  return {
-    title: `${match.version.publicName} (${match.version.versionNumber}) · ${match.catalog.name}`,
-    description: match.version.summary,
-  };
+  const { catalog, version } = match;
+  return buildPageMetadata({
+    title: `${version.publicName} (${version.versionNumber}) · ${catalog.name}`,
+    description: `${version.summary} Released ${version.releaseDateDisplay} (${getVersionSpecValue(version)}, ${version.flagshipDevice}).`,
+    path: `/os/${catalog.slug}/${version.id}`,
+    type: "article",
+    keywords: [
+      version.publicName,
+      `${catalog.name} ${version.versionNumber}`,
+      version.internalCodename ?? catalog.name,
+      version.flagshipDevice,
+      getVersionSpecValue(version),
+      `${catalog.name} history`,
+    ],
+  });
 }
 
 export default async function SpecimenPage({ params }: SpecimenPageProps) {
@@ -54,9 +76,15 @@ export default async function SpecimenPage({ params }: SpecimenPageProps) {
   const eraLabel =
     catalog.eras.find((era) => era.id === version.era)?.label ?? version.era;
   const timelineHref = `/os/${catalog.slug}?v=${version.id}`;
+  const versionJsonLd = buildVersionJsonLd(catalog, version);
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink-primary">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(versionJsonLd) }}
+      />
+
       <ArchiveMasthead catalogs={OS_CATALOGS} activeSlug={catalog.slug} />
 
       <div className="border-b border-hairline bg-surface">

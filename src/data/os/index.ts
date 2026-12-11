@@ -1,4 +1,16 @@
 import { ANDROID_ERAS, ANDROID_VERSIONS } from "@/src/data/os/android";
+import { IOS_ERAS, IOS_NAMING_SHIFTS, IOS_VERSIONS } from "@/src/data/os/ios";
+import {
+  MACOS_ERAS,
+  MACOS_NAMING_SHIFTS,
+  MACOS_VERSIONS,
+} from "@/src/data/os/macos";
+import {
+  WINDOWS_ERAS,
+  WINDOWS_LINEAGE_SHIFTS,
+  WINDOWS_PARALLEL_TRACKS,
+  WINDOWS_VERSIONS,
+} from "@/src/data/os/windows";
 import type { OSCatalog, OSSlug, OSVersion } from "@/src/types/os";
 
 export const ANDROID_CATALOG: OSCatalog = {
@@ -9,6 +21,8 @@ export const ANDROID_CATALOG: OSCatalog = {
   status: "archived",
   accentColorVar: "--accent-android",
   specFieldLabel: "API Level",
+  specComparisonKind: "api",
+  heroHeadline: "Every Android release from 1.0 to today.",
   spanLabel: "2008 – 2026",
   inceptionYear: "2008",
   tagline:
@@ -19,125 +33,75 @@ export const ANDROID_CATALOG: OSCatalog = {
   versions: ANDROID_VERSIONS,
 };
 
+export const IOS_CATALOG: OSCatalog = {
+  slug: "ios",
+  indexCode: "02",
+  name: "iOS",
+  vendor: "Apple Inc.",
+  status: "archived",
+  accentColorVar: "--accent-ios",
+  specFieldLabel: "Platform Generation",
+  specComparisonKind: "sdk",
+  heroHeadline: "From Project Purple to Liquid Glass and Siri AI.",
+  spanLabel: "2007 – 2026",
+  inceptionYear: "2007",
+  tagline:
+    "Multi-touch mobile computing from iPhone OS 1 through flat typography, Dynamic Island, and unified year-based iOS 26 and 27.",
+  architectureNote:
+    "Built on the Darwin and XNU hybrid kernel (Project Purple), Cocoa Touch UIKit and SwiftUI frameworks, strict app sandboxing, and Secure Enclave biometrics.",
+  namingShifts: IOS_NAMING_SHIFTS,
+  eras: IOS_ERAS,
+  versions: IOS_VERSIONS,
+};
+
+export const WINDOWS_CATALOG: OSCatalog = {
+  slug: "windows",
+  indexCode: "03",
+  name: "Windows",
+  vendor: "Microsoft Corporation",
+  status: "archived",
+  accentColorVar: "--accent-windows",
+  specFieldLabel: "Kernel Track",
+  specComparisonKind: "kernel",
+  heroHeadline: "From 16-bit DOS shells to parallel 9x/NT and AI-era PCs.",
+  spanLabel: "1985 – 2026",
+  inceptionYear: "1985",
+  tagline:
+    "Forty-one years of desktop computing—spanning MS-DOS shells, the 9x/NT split, XP's unification, and Windows 11 26H2.",
+  architectureNote:
+    "Evolved from 16-bit cooperative MS-DOS shells and the dual-track 9x/NT split (1993–2001) onto Dave Cutler's unified 32-bit/64-bit NT kernel.",
+  namingShifts: WINDOWS_LINEAGE_SHIFTS,
+  parallelTracks: WINDOWS_PARALLEL_TRACKS,
+  eras: WINDOWS_ERAS,
+  versions: WINDOWS_VERSIONS,
+};
+
+export const MACOS_CATALOG: OSCatalog = {
+  slug: "macos",
+  indexCode: "04",
+  name: "macOS",
+  vendor: "Apple Inc.",
+  status: "archived",
+  accentColorVar: "--accent-macos",
+  specFieldLabel: "Darwin & Architecture",
+  specComparisonKind: "sdk",
+  heroHeadline: "From the 1984 desktop metaphor to Apple Silicon and Liquid Glass.",
+  spanLabel: "1984 – 2026",
+  inceptionYear: "1984",
+  tagline:
+    "Forty-two years of Mac computing—spanning System 1–9, NeXTSTEP Darwin Big Cats, California landmarks, and Apple Silicon.",
+  architectureNote:
+    "Transitioned from cooperative Macintosh Toolbox ROMs (68k and PowerPC) to the Mach and BSD-derived Darwin XNU kernel across Intel x86-64 and ARM64 Apple Silicon.",
+  namingShifts: MACOS_NAMING_SHIFTS,
+  eras: MACOS_ERAS,
+  versions: MACOS_VERSIONS,
+};
+
 export const OS_CATALOGS: readonly OSCatalog[] = [
   ANDROID_CATALOG,
-  {
-    slug: "ios",
-    indexCode: "02",
-    name: "iOS",
-    vendor: "Apple Inc.",
-    status: "planned",
-    accentColorVar: "--ink-secondary",
-    specFieldLabel: "SDK Version",
-    spanLabel: "2007 – 2026",
-    inceptionYear: "2007",
-    tagline:
-      "Multi-touch mobile computing from iPhone OS 1.0 through the App Store era, flat typography, and Apple Intelligence.",
-    architectureNote:
-      "Built on the XNU hybrid kernel and Cocoa Touch frameworks, pairing hardware-tuned graphics with strict app sandboxing.",
-    eras: [],
-    versions: [],
-    upcomingMilestones: [
-      {
-        year: "2007",
-        title: "iPhone OS 1.0",
-        note: "Capacitive multi-touch interface, mobile Safari, and visual voicemail without a third-party app store.",
-      },
-      {
-        year: "2008",
-        title: "iPhone OS 2.0",
-        note: "Launch of the App Store, opening native iPhone hardware to independent software developers worldwide.",
-      },
-      {
-        year: "2013",
-        title: "iOS 7",
-        note: "Sweeping departure from skeuomorphic leather and felt toward layered translucency, Control Center, and AirDrop.",
-      },
-      {
-        year: "2020",
-        title: "iOS 14",
-        note: "Home Screen widgets, App Library organization, and App Tracking Transparency privacy controls.",
-      },
-    ],
-  },
-  {
-    slug: "windows",
-    indexCode: "03",
-    name: "Windows",
-    vendor: "Microsoft Corporation",
-    status: "planned",
-    accentColorVar: "--ink-secondary",
-    specFieldLabel: "NT Build",
-    spanLabel: "1985 – 2026",
-    inceptionYear: "1985",
-    tagline:
-      "Personal computing's widest-reaching desktop timeline, from tiled MS-DOS shells and the Start menu to modern Arm laptops.",
-    architectureNote:
-      "Evolved from 16-bit cooperative shells over MS-DOS into the preemptive 32-bit and 64-bit Windows NT kernel.",
-    eras: [],
-    versions: [],
-    upcomingMilestones: [
-      {
-        year: "1985",
-        title: "Windows 1.0",
-        note: "Introduced mouse-driven tiled windows, Paintbrush, and Notepad atop MS-DOS.",
-      },
-      {
-        year: "1995",
-        title: "Windows 95",
-        note: "Debuted the Start menu, Taskbar, and Plug and Play hardware configuration to mainstream households.",
-      },
-      {
-        year: "2001",
-        title: "Windows XP",
-        note: "Unified consumer stability onto the NT kernel with the iconic Luna interface and Bliss landscape.",
-      },
-      {
-        year: "2021",
-        title: "Windows 11",
-        note: "Centered taskbar geometry, Snap Layouts windowing, DirectStorage, and Copilot+ PC architecture.",
-      },
-    ],
-  },
-  {
-    slug: "macos",
-    indexCode: "04",
-    name: "macOS",
-    vendor: "Apple Inc.",
-    status: "planned",
-    accentColorVar: "--ink-secondary",
-    specFieldLabel: "Darwin Release",
-    spanLabel: "1984 – 2026",
-    inceptionYear: "1984",
-    tagline:
-      "Forty years of desktop craft, spanning the original Macintosh System Software, NeXTSTEP UNIX rebirth, and Apple Silicon.",
-    architectureNote:
-      "Transitioned from classic cooperative Macintosh System Software to the Mach and BSD-derived Darwin UNIX foundation.",
-    eras: [],
-    versions: [],
-    upcomingMilestones: [
-      {
-        year: "1984",
-        title: "System 1",
-        note: "Brought the desktop metaphor, Finder, Trash, and overlapping bitmap windows to personal computing.",
-      },
-      {
-        year: "2001",
-        title: "Mac OS X 10.0 Cheetah",
-        note: "Merged NeXTSTEP UNIX reliability with the translucent Aqua interface and Dock.",
-      },
-      {
-        year: "2006",
-        title: "Mac OS X 10.4 Tiger",
-        note: "Added Spotlight search, Dashboard widgets, and spanned the PowerPC-to-Intel processor transition.",
-      },
-      {
-        year: "2020",
-        title: "macOS 11 Big Sur",
-        note: "Redesigned control surfaces alongside the historic migration from Intel x86 to custom Apple Silicon.",
-      },
-    ],
-  },
+  IOS_CATALOG,
+  WINDOWS_CATALOG,
+  MACOS_CATALOG,
   {
     slug: "linux",
     indexCode: "05",
@@ -146,6 +110,7 @@ export const OS_CATALOGS: readonly OSCatalog[] = [
     status: "planned",
     accentColorVar: "--ink-secondary",
     specFieldLabel: "Kernel Series",
+    specComparisonKind: "sdk",
     spanLabel: "1991 – 2026",
     inceptionYear: "1991",
     tagline:
