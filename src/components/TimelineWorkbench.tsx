@@ -22,6 +22,7 @@ import {
   filterVersions,
   getAdjacentVersions,
   getOSAccentClasses,
+  getVersionBadgeLabel,
   getVersionShortName,
   getVersionSpecValue,
   type SortOrder,
@@ -444,7 +445,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
         {catalog.parallelTracks && catalog.parallelTracks.length > 0 ? (
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-ink-muted">
-              Kernel Track:
+              {catalog.trackFilterLabel ?? "Kernel Track"}:
             </span>
             <button
               type="button"
@@ -590,10 +591,16 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                             {shortLabel}
                           </div>
                           <div className="mt-0.5 flex items-center justify-between gap-1 font-mono text-[11px] text-ink-muted">
-                            <span>v{version.versionNumber}</span>
+                            <span className="truncate">{getVersionBadgeLabel(version)}</span>
                             {version.supportStatus?.state ===
                             "extended-security" ? (
                               <span className={accentText}>LTS</span>
+                            ) : version.supportStatus?.state === "active" &&
+                              catalog.slug === "linux" ? (
+                              <span className={accentText}>Live</span>
+                            ) : version.releaseModel === "rolling" ||
+                              version.releaseModel === "source" ? (
+                              <span className="text-accent-spec">Roll</span>
                             ) : version.lineageTrack?.id === "nt-parallel" ? (
                               <span className={accentText}>NT</span>
                             ) : version.lineageTrack?.id === "win9x" ? (
@@ -730,14 +737,20 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                     <div className="rounded-3xl bg-surface p-6 sm:p-10 lg:p-12">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
-                          How {catalog.name} naming evolved
+                          {catalog.shiftsHeading ?? `How ${catalog.name} naming evolved`}
                         </h2>
                         <span className="text-xs text-ink-muted">
                           {catalog.architectureNote}
                         </span>
                       </div>
 
-                      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+                      <div
+                        className={
+                          catalog.namingShifts.length === 4
+                            ? "mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"
+                            : "mt-6 grid grid-cols-1 gap-4 md:grid-cols-3"
+                        }
+                      >
                         {catalog.namingShifts.map((shift) => (
                           <div
                             key={shift.label}
@@ -809,7 +822,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                               {item.publicName}
                             </h3>
                             <p className="mt-1 font-mono text-xs text-ink-muted">
-                              Version {item.versionNumber} ·{" "}
+                              {getVersionBadgeLabel(item)} ·{" "}
                               {extractReleaseYear(item.releaseDate)} ·{" "}
                               {getVersionSpecValue(item)}
                             </p>
@@ -892,7 +905,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
 
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
                         <span className={`font-mono ${accentText}`}>
-                          v{version.versionNumber}
+                          {getVersionBadgeLabel(version)}
                         </span>
                         {version.internalCodename ? (
                           <>

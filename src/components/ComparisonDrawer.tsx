@@ -5,9 +5,10 @@ import { ReleaseEmblem } from "@/src/components/ReleaseEmblem";
 import {
   CHANGELOG_CATEGORY_LABELS,
   computeVersionDelta,
-  formatLongReleaseDate,
   getOSAccentClasses,
+  getVersionHeadingLabel,
   getVersionSpecValue,
+  getVersionTimelineDateLabel,
 } from "@/src/lib/archive";
 import type { OSCatalog, OSVersion } from "@/src/types/os";
 
@@ -99,7 +100,7 @@ export function ComparisonDrawer({
               >
                 {allVersions.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.versionNumber} · {item.publicName}
+                    {item.versionBadgeLabel ?? item.versionNumber} · {item.publicName}
                   </option>
                 ))}
               </select>
@@ -120,7 +121,7 @@ export function ComparisonDrawer({
               >
                 {allVersions.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.versionNumber} · {item.publicName}
+                    {item.versionBadgeLabel ?? item.versionNumber} · {item.publicName}
                   </option>
                 ))}
               </select>
@@ -171,14 +172,14 @@ export function ComparisonDrawer({
                   <div>
                     <div className="text-xs font-medium text-ink-muted">
                       {columnIdx === 0 ? "Earlier Release" : "Later Release"} ·{" "}
-                      {formatLongReleaseDate(item.releaseDate)}
+                      {getVersionTimelineDateLabel(item)}
                     </div>
                     <h3 className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-ink-primary">
                       {item.publicName}
                     </h3>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
                       <span className={`font-mono ${accentText}`}>
-                        Version {item.versionNumber}
+                        {getVersionHeadingLabel(item)}
                       </span>
                       <span>·</span>
                       <span>{getVersionSpecValue(item)}</span>

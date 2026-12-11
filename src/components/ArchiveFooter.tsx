@@ -57,6 +57,12 @@ export function ArchiveFooter({
             macOS
           </Link>
           <Link
+            href="/os/linux"
+            className="transition-colors hover:text-ink-primary"
+          >
+            Linux
+          </Link>
+          <Link
             href="/systems"
             className="transition-colors hover:text-ink-primary"
           >

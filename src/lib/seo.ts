@@ -80,7 +80,7 @@ export function buildHomeJsonLd(catalogs: readonly OSCatalog[]) {
         "@id": `${SITE_URL}/#webpage`,
         url: SITE_URL,
         name: `${SITE_NAME} · Operating Systems & Software History`,
-        description: `Archiving ${liveCount} operating system releases across Android, iOS, Microsoft Windows, and macOS.`,
+        description: `Archiving ${liveCount} operating system releases and distributions across Android, iOS, Microsoft Windows, macOS, and Linux.`,
         isPartOf: { "@id": `${SITE_URL}/#website` },
       },
     ],

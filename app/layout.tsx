@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "A curated digital museum tracking operating systems, software, and computing history from version 1.0 to 2026 across Android, iOS, Windows, and macOS.",
+    "A curated digital museum tracking operating systems, software, and computing history from 1984 to 2026 across Android, iOS, Windows, macOS, and Linux.",
   applicationName: SITE_NAME,
   authors: [{ name: STUDIO_NAME, url: STUDIO_URL }],
   creator: STUDIO_NAME,
@@ -40,6 +40,7 @@ export const metadata: Metadata = {
     "iOS version history",
     "Windows version history",
     "macOS version history",
+    "Linux kernel and distribution history",
     "Software museum",
     "BASKEYS STUDIO",
   ],
@@ -49,13 +50,13 @@ export const metadata: Metadata = {
     siteName: `${SITE_NAME} · A Unit of ${STUDIO_NAME}`,
     title: `${SITE_NAME} · Operating Systems & Software History`,
     description:
-      "Explore the visual evolution, technical breakthroughs, and cultural moments of Android, iOS, Windows, macOS, and future computing histories.",
+      "Explore the visual evolution, technical breakthroughs, and cultural moments of Android, iOS, Windows, macOS, Linux, and future computing histories.",
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} · Operating Systems & Software History`,
     description:
-      "Explore the visual evolution, technical breakthroughs, and cultural moments of Android, iOS, Windows, macOS, and future computing histories.",
+      "Explore the visual evolution, technical breakthroughs, and cultural moments of Android, iOS, Windows, macOS, Linux, and future computing histories.",
   },
   robots: {
     index: true,

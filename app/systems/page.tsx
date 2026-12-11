@@ -15,7 +15,7 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "All Operating Systems",
   description:
-    "Browse every operating system wing in Time Machine: Android (2008–2026), iOS (2007–2026), Microsoft Windows (1985–2026), macOS (1984–2026), and Linux.",
+    "Browse every operating system wing in Time Machine: Android (2008–2026), iOS (2007–2026), Microsoft Windows (1985–2026), macOS (1984–2026), and Linux (1991–2026).",
   path: "/systems",
   keywords: [
     "All Operating Systems",

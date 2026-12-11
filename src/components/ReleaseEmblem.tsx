@@ -1369,6 +1369,433 @@ function renderVersionGlyph(versionId: string, versionNumber: string) {
         </>
       );
 
+    case "linux-0-01":
+      return (
+        <>
+          <rect x="13" y="14" width="38" height="36" rx="5" fill="var(--emblem-bezel)" stroke="#8C723E" strokeWidth={2} />
+          <path d="M20 26L26 31L20 36" stroke="#8C723E" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M29 36H39" stroke="var(--emblem-on-solid)" strokeWidth={2.4} strokeLinecap="round" />
+        </>
+      );
+
+    case "distro-slackware":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="var(--accent-linux-soft)" stroke="var(--accent-linux)" strokeWidth={2} />
+          <path d="M38 22H26C23.5 22 22 23.5 22 26C22 28.5 23.5 30 26 30H38C40.5 30 42 31.5 42 34C42 36.5 40.5 38 38 38H25" stroke="var(--accent-linux)" strokeWidth={3} strokeLinecap="round" />
+          <path d="M20 44H44" stroke="#8C723E" strokeWidth={2.2} strokeLinecap="round" />
+        </>
+      );
+
+    case "distro-debian":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="var(--emblem-paper)" stroke="#B35D3E" strokeWidth={2} />
+          <path
+            d="M34 33C34 30 31.5 28 29 28.5C25.8 29.2 24.5 33 25.5 36.5C27 41.5 33 43.5 38.5 41.5C44.5 39.2 47 31 44 24.5C40.8 17.5 31 15 24 19C17.5 22.8 15 32 19 40"
+            stroke="#B35D3E"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+          />
+        </>
+      );
+
+    case "linux-1-0":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="6" fill="var(--emblem-stone)" stroke="var(--accent-linux)" strokeWidth={2} />
+          <text
+            x="32"
+            y="37"
+            textAnchor="middle"
+            fill="var(--emblem-ink)"
+            fontSize="14.5"
+            fontWeight="700"
+            fontFamily="ui-monospace, monospace"
+          >
+            1.0
+          </text>
+        </>
+      );
+
+    case "distro-opensuse":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="11" fill="var(--accent-android-soft)" stroke="#557A52" strokeWidth={2} />
+          <path d="M20 35C22 25 32 21 43 26" stroke="#557A52" strokeWidth={3} strokeLinecap="round" />
+          <circle cx="39" cy="27" r="3" fill="#557A52" />
+          <path d="M20 40C25 44 37 44 43 38" stroke="#8C723E" strokeWidth={2.2} strokeLinecap="round" />
+        </>
+      );
+
+    case "linux-1-2":
+      return (
+        <>
+          <rect x="14" y="14" width="16" height="16" rx="3" fill="#454C59" />
+          <rect x="34" y="14" width="16" height="16" rx="3" fill="#4F6D7A" />
+          <rect x="14" y="34" width="16" height="16" rx="3" fill="#8C723E" />
+          <rect x="34" y="34" width="16" height="16" rx="3" fill="#557A52" />
+        </>
+      );
+
+    case "linux-2-0":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="var(--emblem-bezel)" />
+          <ellipse cx="32" cy="36" rx="9" ry="11" fill="var(--emblem-on-solid)" />
+          <circle cx="28" cy="25" r="2" fill="var(--emblem-on-solid)" />
+          <circle cx="36" cy="25" r="2" fill="var(--emblem-on-solid)" />
+          <polygon points="28,29 36,29 32,33" fill="#8C723E" />
+        </>
+      );
+
+    case "linux-2-2":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="8" fill="var(--accent-windows-soft)" stroke="#4F6D7A" strokeWidth={2} />
+          <path d="M20 26H44M20 38H44M26 20V44M38 20V44" stroke="#4F6D7A" strokeWidth={1.8} />
+          <circle cx="32" cy="32" r="4.5" fill="#B35D3E" />
+        </>
+      );
+
+    case "distro-gentoo":
+      return (
+        <>
+          <polygon points="32,12 49,21 49,43 32,52 15,43 15,21" fill="var(--accent-macos-soft)" stroke="#6B5B73" strokeWidth={2} strokeLinejoin="round" />
+          <circle cx="32" cy="32" r="7" fill="var(--emblem-paper)" stroke="#6B5B73" strokeWidth={2} />
+          <circle cx="32" cy="32" r="2.5" fill="#6B5B73" />
+        </>
+      );
+
+    case "linux-2-4":
+      return (
+        <>
+          <rect x="13" y="16" width="38" height="32" rx="6" fill="var(--emblem-paper)" stroke="var(--accent-linux)" strokeWidth={2} />
+          <path d="M21 32H43M35 25L43 32L35 39" stroke="var(--accent-linux)" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="23" cy="25" r="2.5" fill="#4B6584" />
+        </>
+      );
+
+    case "distro-arch":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="9" fill="var(--accent-windows-soft)" stroke="#4F6D7A" strokeWidth={2} />
+          <path d="M32 18L44 45H36L32 36L28 45H20L32 18Z" fill="#4F6D7A" />
+        </>
+      );
+
+    case "distro-rhel":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="9" fill="var(--accent-event-soft)" stroke="#B35D3E" strokeWidth={2} />
+          <ellipse cx="32" cy="37" rx="14" ry="5" fill="#B35D3E" />
+          <path d="M23 36C23 26 27 21 32 21C37 21 41 26 41 36" fill="#B35D3E" />
+          <path d="M23 33H41" stroke="var(--emblem-bezel)" strokeWidth={2.5} />
+        </>
+      );
+
+    case "distro-nixos":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="var(--accent-ios-soft)" stroke="#4B6584" strokeWidth={2} />
+          <path d="M32 18V46M20 25L44 39M44 25L20 39" stroke="#4B6584" strokeWidth={2.4} strokeLinecap="round" />
+          <circle cx="32" cy="32" r="5" fill="var(--emblem-paper)" stroke="#4B6584" strokeWidth={2} />
+        </>
+      );
+
+    case "distro-fedora":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="14" fill="#4B6584" />
+          <path d="M34 41V25C34 21.5 36.5 19.5 39.5 19.5C41.8 19.5 43 21 43 23" stroke="var(--emblem-on-solid)" strokeWidth={3} strokeLinecap="round" />
+          <path d="M25 32H39" stroke="var(--emblem-on-solid)" strokeWidth={3} strokeLinecap="round" />
+          <circle cx="27.5" cy="38.5" r="5.5" stroke="var(--emblem-on-solid)" strokeWidth={3} />
+        </>
+      );
+
+    case "linux-2-6":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="7" fill="var(--emblem-bezel)" />
+          <circle cx="24" cy="23" r="3" fill="#B35D3E" />
+          <circle cx="24" cy="41" r="3" fill="#557A52" />
+          <circle cx="40" cy="32" r="3" fill="#8C723E" />
+          <path d="M24 26V38M26.5 25L37.5 30.5" stroke="var(--emblem-on-solid)" strokeWidth={2.2} strokeLinecap="round" />
+        </>
+      );
+
+    case "distro-ubuntu":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="#B35D3E" />
+          <circle cx="32" cy="32" r="10.5" stroke="var(--emblem-on-solid)" strokeWidth={3.2} />
+          <circle cx="32" cy="18.5" r="3" fill="var(--emblem-on-solid)" />
+          <circle cx="20.5" cy="39" r="3" fill="var(--emblem-on-solid)" />
+          <circle cx="43.5" cy="39" r="3" fill="var(--emblem-on-solid)" />
+        </>
+      );
+
+    case "distro-alpine":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="9" fill="var(--accent-windows-soft)" stroke="#4F6D7A" strokeWidth={2} />
+          <polygon points="17,44 29,21 38,37 42,30 47,44" fill="#4F6D7A" />
+        </>
+      );
+
+    case "distro-mint":
+      return (
+        <>
+          <rect x="13" y="14" width="38" height="36" rx="10" fill="var(--accent-android-soft)" stroke="#557A52" strokeWidth={2} />
+          <path d="M23 39V27C23 24 25.5 22 28.5 22H36C39 22 41 24 41 27V39" stroke="#557A52" strokeWidth={2.8} strokeLinecap="round" />
+          <path d="M32 29V39" stroke="#557A52" strokeWidth={2.8} strokeLinecap="round" />
+        </>
+      );
+
+    case "distro-manjaro-endeavour":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="7" fill="#557A52" />
+          <rect x="19" y="19" width="7" height="26" fill="var(--emblem-on-solid)" />
+          <rect x="28.5" y="19" width="7" height="11" fill="var(--emblem-on-solid)" />
+          <rect x="28.5" y="33" width="7" height="12" fill="var(--emblem-on-solid)" />
+          <rect x="38" y="19" width="7" height="26" fill="var(--emblem-on-solid)" />
+        </>
+      );
+
+    case "linux-3-0":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="var(--accent-linux-soft)" stroke="var(--accent-linux)" strokeWidth={2} />
+          <text
+            x="32"
+            y="37"
+            textAnchor="middle"
+            fill="var(--accent-linux)"
+            fontSize="14.5"
+            fontWeight="700"
+            fontFamily="ui-monospace, monospace"
+          >
+            3.0
+          </text>
+        </>
+      );
+
+    case "distro-kali":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="8" fill="var(--emblem-bezel)" stroke="#4B6584" strokeWidth={2} />
+          <path d="M20 26C26 22 36 22 44 29C39 33 35 37 40 43" stroke="#4B6584" strokeWidth={2.8} strokeLinecap="round" />
+          <path d="M22 36C27 32 32 34 32 42" stroke="var(--emblem-on-solid)" strokeWidth={2.2} strokeLinecap="round" />
+        </>
+      );
+
+    case "distro-steamos":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="#454C59" />
+          <circle cx="38" cy="26" r="5" fill="var(--emblem-on-solid)" />
+          <circle cx="38" cy="26" r="2.2" fill="#454C59" />
+          <path d="M20 39L34 29" stroke="var(--emblem-on-solid)" strokeWidth={4} strokeLinecap="round" />
+          <circle cx="20" cy="39" r="3" fill="var(--emblem-on-solid)" />
+        </>
+      );
+
+    case "linux-4-0":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="8" fill="var(--emblem-paper)" stroke="#8C723E" strokeWidth={2} />
+          <path d="M32 21V43M21 32H43" stroke="#557A52" strokeWidth={3.2} strokeLinecap="round" />
+          <circle cx="44" cy="20" r="3" fill="#B35D3E" />
+        </>
+      );
+
+    case "distro-popos":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="#4F6D7A" />
+          <circle cx="32" cy="32" r="11" stroke="var(--emblem-on-solid)" strokeWidth={2} />
+          <circle cx="43" cy="22" r="3.2" fill="#8C723E" />
+          <text
+            x="32"
+            y="36"
+            textAnchor="middle"
+            fill="var(--emblem-on-solid)"
+            fontSize="11"
+            fontWeight="700"
+            fontFamily="ui-sans-serif, system-ui, sans-serif"
+          >
+            P!
+          </text>
+        </>
+      );
+
+    case "linux-5-0":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="8" fill="var(--accent-spec-soft)" stroke="#8C723E" strokeWidth={2} />
+          <path d="M19 36C23 26 28 24 32 32C36 40 41 38 45 28" stroke="#8C723E" strokeWidth={2.5} strokeLinecap="round" />
+        </>
+      );
+
+    case "linux-5-10":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="8" fill="var(--emblem-stone)" stroke="var(--emblem-mid)" strokeWidth={2} />
+          <text
+            x="32"
+            y="37"
+            textAnchor="middle"
+            fill="var(--emblem-ink)"
+            fontSize="12.5"
+            fontWeight="700"
+            fontFamily="ui-monospace, monospace"
+          >
+            5.x
+          </text>
+        </>
+      );
+
+    case "distro-rocky-alma":
+      return (
+        <>
+          <polygon points="32,12 50,22 50,42 32,52 14,42 14,22" fill="var(--accent-android-soft)" stroke="#557A52" strokeWidth={2} strokeLinejoin="round" />
+          <polygon points="19,40 31,22 39,35 45,27 48,40" fill="#557A52" />
+        </>
+      );
+
+    case "linux-6-1":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="var(--emblem-bezel)" stroke="#B35D3E" strokeWidth={2.2} />
+          <circle cx="32" cy="32" r="12" stroke="#B35D3E" strokeWidth={2} strokeDasharray="4 3" />
+          <text
+            x="32"
+            y="36"
+            textAnchor="middle"
+            fill="var(--emblem-on-solid)"
+            fontSize="11.5"
+            fontWeight="700"
+            fontFamily="ui-monospace, monospace"
+          >
+            6.1
+          </text>
+        </>
+      );
+
+    case "linux-6-6":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="9" fill="var(--accent-linux-soft)" stroke="var(--accent-linux)" strokeWidth={2} />
+          <path d="M20 25H36M20 32H44M20 39H31" stroke="var(--accent-linux)" strokeWidth={3} strokeLinecap="round" />
+          <circle cx="41" cy="25" r="2.5" fill="#B35D3E" />
+        </>
+      );
+
+    case "linux-6-12":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="var(--emblem-paper)" stroke="var(--accent-linux)" strokeWidth={2} />
+          <path d="M32 21V32L40 36" stroke="#B35D3E" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+          <text
+            x="32"
+            y="45"
+            textAnchor="middle"
+            fill="var(--emblem-ink)"
+            fontSize="8.5"
+            fontWeight="700"
+            fontFamily="ui-monospace, monospace"
+          >
+            RT
+          </text>
+        </>
+      );
+
+    case "linux-6-18":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="9" fill="#454C59" />
+          <rect x="19" y="21" width="26" height="6" rx="2" fill="var(--emblem-on-solid)" />
+          <rect x="19" y="30" width="26" height="6" rx="2" fill="#8C723E" />
+          <rect x="19" y="39" width="26" height="6" rx="2" fill="var(--emblem-on-solid)" />
+        </>
+      );
+
+    case "linux-7-0":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="var(--accent-linux-soft)" stroke="var(--accent-linux)" strokeWidth={2.2} />
+          <text
+            x="32"
+            y="37"
+            textAnchor="middle"
+            fill="var(--accent-linux)"
+            fontSize="14.5"
+            fontWeight="700"
+            fontFamily="ui-monospace, monospace"
+          >
+            7.0
+          </text>
+        </>
+      );
+
+    case "linux-7-1":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="8" fill="var(--emblem-paper)" stroke="#4F6D7A" strokeWidth={2} />
+          <text
+            x="32"
+            y="37"
+            textAnchor="middle"
+            fill="var(--emblem-ink)"
+            fontSize="14.5"
+            fontWeight="700"
+            fontFamily="ui-monospace, monospace"
+          >
+            7.1
+          </text>
+        </>
+      );
+
+    case "linux-7-2":
+      return (
+        <>
+          <rect x="13" y="13" width="38" height="38" rx="8" fill="var(--emblem-bezel)" stroke="#8C723E" strokeWidth={2} />
+          <rect x="19" y="20" width="11" height="11" rx="2" fill="#8C723E" />
+          <rect x="34" y="20" width="11" height="11" rx="2" fill="#4F6D7A" />
+          <text
+            x="32"
+            y="44.5"
+            textAnchor="middle"
+            fill="var(--emblem-on-solid)"
+            fontSize="10.5"
+            fontWeight="700"
+            fontFamily="ui-monospace, monospace"
+          >
+            7.2
+          </text>
+        </>
+      );
+
+    case "linux-7-3":
+      return (
+        <>
+          <circle cx="32" cy="32" r="19" fill="var(--emblem-bezel)" />
+          <circle cx="32" cy="32" r="14" stroke="#557A52" strokeWidth={2.5} />
+          <text
+            x="32"
+            y="36.5"
+            textAnchor="middle"
+            fill="var(--emblem-on-solid)"
+            fontSize="13.5"
+            fontWeight="700"
+            fontFamily="ui-monospace, monospace"
+          >
+            7.3
+          </text>
+        </>
+      );
+
     default:
       return (
         <>

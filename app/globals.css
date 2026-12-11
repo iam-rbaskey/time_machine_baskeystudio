@@ -18,6 +18,8 @@
   --accent-windows-soft: #EBF1F4;
   --accent-macos: #6B5B73;
   --accent-macos-soft: #F2EEF4;
+  --accent-linux: #454C59;
+  --accent-linux-soft: #ECEEF2;
   --accent-event: #B35D3E;
   --accent-event-soft: #F6ECE8;
   --accent-spec: #8C723E;
@@ -51,6 +53,8 @@
   --accent-windows-soft: #182328;
   --accent-macos: #AC98B5;
   --accent-macos-soft: #221D25;
+  --accent-linux: #9BA6B8;
+  --accent-linux-soft: #1B1F26;
   --accent-event: #D48466;
   --accent-event-soft: #281B16;
   --accent-spec: #C4A76C;
@@ -83,6 +87,8 @@
   --color-accent-windows-soft: var(--accent-windows-soft);
   --color-accent-macos: var(--accent-macos);
   --color-accent-macos-soft: var(--accent-macos-soft);
+  --color-accent-linux: var(--accent-linux);
+  --color-accent-linux-soft: var(--accent-linux-soft);
   --color-accent-event: var(--accent-event);
   --color-accent-event-soft: var(--accent-event-soft);
   --color-accent-spec: var(--accent-spec);

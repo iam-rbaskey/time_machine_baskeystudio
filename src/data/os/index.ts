@@ -1,6 +1,12 @@
 import { ANDROID_ERAS, ANDROID_VERSIONS } from "@/src/data/os/android";
 import { IOS_ERAS, IOS_NAMING_SHIFTS, IOS_VERSIONS } from "@/src/data/os/ios";
 import {
+  LINUX_ERAS,
+  LINUX_ROOT_LINEAGE_TRACKS,
+  LINUX_STRUCTURAL_SHIFTS,
+  LINUX_VERSIONS,
+} from "@/src/data/os/linux";
+import {
   MACOS_ERAS,
   MACOS_NAMING_SHIFTS,
   MACOS_VERSIONS,
@@ -97,51 +103,36 @@ export const MACOS_CATALOG: OSCatalog = {
   versions: MACOS_VERSIONS,
 };
 
+export const LINUX_CATALOG: OSCatalog = {
+  slug: "linux",
+  indexCode: "05",
+  name: "Linux",
+  vendor: "Linux Kernel Organization & Distributions",
+  status: "archived",
+  accentColorVar: "--accent-linux",
+  specFieldLabel: "Kernel / Ecosystem",
+  specComparisonKind: "kernel",
+  heroHeadline: "One kernel, five root families, thirty-five years of open computing.",
+  spanLabel: "1991 – 2026",
+  inceptionYear: "1991",
+  tagline:
+    "Tracing mainline kernels from 0.01 (1991) to stable 7.3.8 alongside Debian, Red Hat, Arch, SUSE, Slackware, and independent distributions.",
+  architectureNote:
+    "Separated into the Linux kernel (CPU, memory, hardware drivers) and userland distributions combining glibc/musl/Rust tools, .deb/.rpm/pacman packages, and desktop stacks.",
+  shiftsHeading: "Kernel vs. Distribution Architecture",
+  trackFilterLabel: "Kernel & Family",
+  namingShifts: LINUX_STRUCTURAL_SHIFTS,
+  parallelTracks: LINUX_ROOT_LINEAGE_TRACKS,
+  eras: LINUX_ERAS,
+  versions: LINUX_VERSIONS,
+};
+
 export const OS_CATALOGS: readonly OSCatalog[] = [
   ANDROID_CATALOG,
   IOS_CATALOG,
   WINDOWS_CATALOG,
   MACOS_CATALOG,
-  {
-    slug: "linux",
-    indexCode: "05",
-    name: "Linux",
-    vendor: "Linux Kernel Organization",
-    status: "planned",
-    accentColorVar: "--ink-secondary",
-    specFieldLabel: "Kernel Series",
-    specComparisonKind: "sdk",
-    spanLabel: "1991 – 2026",
-    inceptionYear: "1991",
-    tagline:
-      "The open-source kernel that began as a university hobby post and quietly came to run clouds, supercomputers, and phones.",
-    architectureNote:
-      "Monolithic modular UNIX-like kernel maintained globally under GPLv2, powering servers, containers, and Android.",
-    eras: [],
-    versions: [],
-    upcomingMilestones: [
-      {
-        year: "1991",
-        title: "Linux 0.01",
-        note: "Linus Torvalds shared the initial 10,239-line kernel prototype on comp.os.minix in Helsinki.",
-      },
-      {
-        year: "1994",
-        title: "Linux 1.0",
-        note: "Reached production stability for x86 workstations with networking and X Window System compatibility.",
-      },
-      {
-        year: "2003",
-        title: "Linux 2.6",
-        note: "Introduced the O(1) scheduler, preemptive kernel paths, and modern enterprise hardware scaling.",
-      },
-      {
-        year: "2022",
-        title: "Linux 6.x",
-        note: "Brought Rust kernel module infrastructure, modern memory management, and broad ARM64 optimization.",
-      },
-    ],
-  },
+  LINUX_CATALOG,
 ];
 
 export function getOSCatalog(slug: string): OSCatalog | undefined {

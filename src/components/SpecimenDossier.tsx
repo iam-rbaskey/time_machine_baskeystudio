@@ -4,9 +4,11 @@ import {
   CHANGELOG_CATEGORY_LABELS,
   extractReleaseYear,
   formatArchiveIndex,
-  formatLongReleaseDate,
   getOSAccentClasses,
+  getVersionBadgeLabel,
+  getVersionHeadingLabel,
   getVersionSpecValue,
+  getVersionTimelineDateLabel,
 } from "@/src/lib/archive";
 import type {
   OSCatalog,
@@ -37,8 +39,10 @@ export function SpecimenDossier({
 }: SpecimenDossierProps) {
   const changelogEntries = visibleChangelog ?? version.changelog;
   const releaseYear = extractReleaseYear(version.releaseDate);
-  const longReleaseDate = formatLongReleaseDate(version.releaseDate);
+  const longReleaseDate = getVersionTimelineDateLabel(version);
   const specValue = getVersionSpecValue(version);
+  const versionHeadingLabel = getVersionHeadingLabel(version);
+  const versionBadgeLabel = getVersionBadgeLabel(version);
   const accent = getOSAccentClasses(catalog.slug);
 
   return (
@@ -56,7 +60,7 @@ export function SpecimenDossier({
             className="bg-canvas"
           />
           <div className="mt-3 font-mono text-xs font-medium text-ink-secondary">
-            Version {version.versionNumber}
+            {versionHeadingLabel}
           </div>
         </div>
 
@@ -83,9 +87,11 @@ export function SpecimenDossier({
             {version.flagshipDevice}
           </div>
           <div className="mt-2 text-xs font-medium text-ink-secondary sm:text-sm">
-            {version.endOfSupport
-              ? `Support: ${version.endOfSupport}`
-              : "Launch Flagship"}
+            {version.packageFormat
+              ? `${version.packageFormat}${version.endOfSupport ? ` · ${version.endOfSupport}` : ""}`
+              : version.endOfSupport
+                ? `Support: ${version.endOfSupport}`
+                : "Launch Flagship"}
           </div>
         </div>
       </div>
@@ -180,7 +186,7 @@ export function SpecimenDossier({
                   {version.publicName}
                 </div>
                 <div className="mt-0.5 font-mono text-xs text-ink-muted">
-                  v{version.versionNumber} · {specValue}
+                  {versionBadgeLabel} · {specValue}
                 </div>
               </div>
 
@@ -220,7 +226,9 @@ export function SpecimenDossier({
               Feature Update Waves
             </h2>
             <span className="text-xs text-ink-muted">
-              Windows as a Service servicing progression
+              {catalog.slug === "windows"
+                ? "Windows as a Service servicing progression"
+                : "Release branches, derivatives, and sub-versions"}
             </span>
           </div>
 

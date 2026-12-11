@@ -6,9 +6,10 @@ import { ArrowUpRightIcon, ChevronRightIcon } from "@/src/components/Icons";
 import { ReleaseEmblem } from "@/src/components/ReleaseEmblem";
 import {
   extractReleaseYear,
-  formatLongReleaseDate,
   getOSAccentClasses,
+  getVersionBadgeLabel,
   getVersionSpecValue,
+  getVersionTimelineDateLabel,
 } from "@/src/lib/archive";
 import type { OSSlug, OSVersion } from "@/src/types/os";
 
@@ -76,7 +77,7 @@ export function LandingArchivePreview({
               <div
                 role="group"
                 aria-label="Select archive wing"
-                className="flex rounded-full bg-canvas p-1"
+                className="flex flex-wrap gap-0.5 rounded-full bg-canvas p-1"
               >
                 {collections.map((col) => {
                   const isCurrent = col.slug === activeCollection.slug;
@@ -141,8 +142,8 @@ export function LandingArchivePreview({
                       isSelected ? accentSoft : ""
                     }`}
                   />
-                  <span className="font-mono text-[11px] font-medium text-ink-primary">
-                    {version.versionNumber}
+                  <span className="max-w-full truncate font-mono text-[11px] font-medium text-ink-primary">
+                    {getVersionBadgeLabel(version)}
                   </span>
                 </button>
               );
@@ -166,7 +167,7 @@ export function LandingArchivePreview({
                 </div>
                 <div>
                   <div className="font-mono text-xs text-ink-muted">
-                    {formatLongReleaseDate(active.releaseDate)} ·{" "}
+                    {getVersionTimelineDateLabel(active)} ·{" "}
                     {getVersionSpecValue(active)}
                   </div>
                   <h3 className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-3xl">

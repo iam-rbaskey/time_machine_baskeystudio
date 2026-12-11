@@ -12,6 +12,7 @@ import {
   ANDROID_CATALOG,
   getArchivedCatalogs,
   IOS_CATALOG,
+  LINUX_CATALOG,
   MACOS_CATALOG,
   OS_CATALOGS,
   WINDOWS_CATALOG,
@@ -26,7 +27,7 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "Time Machine · Operating Systems & Software History",
   description:
-    "A curated digital museum by BASKEYS STUDIO preserving the milestones, visual emblems, hardware pairings, and cultural moments of Android, iOS, Windows, macOS, and computing history.",
+    "A curated digital museum by BASKEYS STUDIO preserving the milestones, visual emblems, hardware pairings, and cultural moments of Android, iOS, Windows, macOS, Linux, and computing history.",
   path: "/",
   keywords: [
     "Time Machine",
@@ -35,6 +36,7 @@ export const metadata: Metadata = buildPageMetadata({
     "iOS History 1 to 27",
     "Windows History 1.0 to 11",
     "macOS History System 1 to 27",
+    "Linux Kernel 0.01 to 7.3 and Distributions",
     "Software Archive",
     "BASKEYS STUDIO",
   ],
@@ -74,6 +76,15 @@ const FEATURED_MACOS_IDS = [
   "mac-os-10-14",
   "mac-os-11",
   "mac-os-27",
+] as const;
+
+const FEATURED_LINUX_IDS = [
+  "linux-0-01",
+  "distro-debian",
+  "distro-arch",
+  "distro-ubuntu",
+  "distro-fedora",
+  "linux-7-3",
 ] as const;
 
 const FUTURE_TECH_COLLECTIONS = [
@@ -141,6 +152,13 @@ export default function LandingPage() {
       name: MACOS_CATALOG.name,
       versions: FEATURED_MACOS_IDS.map((id) =>
         MACOS_CATALOG.versions.find((item) => item.id === id),
+      ).filter((item): item is NonNullable<typeof item> => Boolean(item)),
+    },
+    {
+      slug: "linux",
+      name: LINUX_CATALOG.name,
+      versions: FEATURED_LINUX_IDS.map((id) =>
+        LINUX_CATALOG.versions.find((item) => item.id === id),
       ).filter((item): item is NonNullable<typeof item> => Boolean(item)),
     },
   ];
@@ -217,6 +235,14 @@ export default function LandingPage() {
                 </Link>
 
                 <Link
+                  href="/os/linux"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-strong bg-canvas px-6 py-3 text-sm font-medium text-ink-primary transition-colors hover:border-ink-primary hover:bg-surface"
+                >
+                  <span>Explore Linux</span>
+                  <ChevronRightIcon />
+                </Link>
+
+                <Link
                   href="/systems"
                   className="inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-medium text-ink-secondary transition-colors hover:text-ink-primary"
                 >
@@ -251,7 +277,7 @@ export default function LandingPage() {
                 {archivedCatalogs.length} of {OS_CATALOGS.length}
               </div>
               <div className="mt-2 text-xs font-medium text-ink-secondary sm:text-sm">
-                Android, iOS, Windows & macOS
+                All Five OS Wings Live
               </div>
             </div>
 
@@ -291,7 +317,7 @@ export default function LandingPage() {
                   Visual Iconography
                 </div>
                 <div className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                  Custom vector emblems crafted for every Android, iOS, Windows, and macOS milestone.
+                  Custom vector emblems crafted for every OS release and distribution milestone.
                 </div>
               </div>
               <div className="rounded-2xl bg-canvas p-4">
@@ -314,7 +340,7 @@ export default function LandingPage() {
                 Starting with Operating Systems. Built for all of tech history.
               </h2>
               <p className="mt-4 text-sm leading-[1.7] text-ink-secondary sm:text-base">
-                Android, iOS, Microsoft Windows, and macOS are now live in Time Machine, with Linux structured next. Beyond operating systems, the archive is designed to welcome histories of web browsers, creative software, developer platforms, and defining consumer hardware.
+                Android, iOS, Microsoft Windows, macOS, and Linux are all live in Time Machine today. Beyond operating systems, the archive is structured to welcome histories of web browsers, creative software, developer platforms, and defining consumer hardware.
               </p>
             </div>
 
@@ -347,7 +373,7 @@ export default function LandingPage() {
                 Operating System Wings
               </h2>
               <p className="mt-1 text-sm text-ink-secondary">
-                Android, iOS, Windows, and macOS are live today, with Linux queued next
+                Android, iOS, Windows, macOS, and Linux are all open to explore
               </p>
             </div>
 

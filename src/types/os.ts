@@ -2,6 +2,20 @@ export type AndroidEra = "genesis" | "holo" | "material" | "modern";
 export type IOSEra = "skeuomorphic" | "flat" | "custom" | "intelligence";
 export type WindowsEra = "dos-shell" | "dual-track" | "unified-nt" | "waas-ai";
 export type MacOSEra = "classic-mac" | "big-cats" | "california" | "silicon-glass";
+export type LinuxEra =
+  | "kernel-genesis"
+  | "kernel-enterprise"
+  | "kernel-modern"
+  | "distro-roots"
+  | "distro-modern";
+
+export type ReleaseModel =
+  | "fixed"
+  | "lts"
+  | "rolling"
+  | "source"
+  | "immutable"
+  | "kernel";
 
 export type ChangelogCategory =
   | "UI"
@@ -47,7 +61,11 @@ export interface OSSubVersion {
 
 export interface OSVersion<TEra extends string = AndroidEra> {
   id: string; // e.g., "android-1-0", "ios-7", "win-95"
-  versionNumber: string; // e.g., "1.0", "4.4", "17", "26", "95", "11"
+  versionNumber: string; // e.g., "1.0", "4.4", "17", "26", "95", "Rolling"
+  versionBadgeLabel?: string; // Overrides default "v{versionNumber}" chip on cards (e.g., "Rolling", "k7.3", "13 Trixie")
+  releaseModel?: ReleaseModel;
+  packageFormat?: string; // e.g., ".deb (apt)", ".rpm (dnf)", "pacman"
+  foundedSpan?: string; // e.g., "Founded 2002 · Continuous Rolling"
   publicName: string; // e.g., "Android KitKat", "iOS 26", "Windows 95"
   shortName?: string; // e.g., "KitKat", "iOS 26", "Windows 95"
   internalCodename: string | null; // e.g., "Key Lime Pie", "Alpine", "Chicago"
@@ -103,6 +121,8 @@ export interface OSCatalog<TEra extends string = string> {
   tagline: string;
   architectureNote: string;
   namingShifts?: readonly OSNamingShift[];
+  shiftsHeading?: string;
+  trackFilterLabel?: string;
   parallelTracks?: readonly {
     id: string;
     label: string;

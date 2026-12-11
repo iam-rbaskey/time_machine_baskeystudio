@@ -33,9 +33,9 @@ const ACCENT_BY_SLUG: Record<OSSlug, OSAccentClasses> = {
     soft: "bg-accent-macos-soft",
   },
   linux: {
-    text: "text-ink-primary",
-    bg: "bg-ink-primary",
-    soft: "bg-well",
+    text: "text-accent-linux",
+    bg: "bg-accent-linux",
+    soft: "bg-accent-linux-soft",
   },
 };
 
@@ -71,6 +71,36 @@ export function extractReleaseYear(isoDate: string): string {
 
 export function getVersionSpecValue(version: OSVersion<string>): string {
   return version.specValue ?? version.apiLevel ?? `Version ${version.versionNumber}`;
+}
+
+export function getVersionBadgeLabel(version: OSVersion<string>): string {
+  if (version.versionBadgeLabel) {
+    return version.versionBadgeLabel;
+  }
+  if (version.releaseModel === "rolling" || version.releaseModel === "source") {
+    return "Rolling";
+  }
+  return `v${version.versionNumber}`;
+}
+
+export function getVersionHeadingLabel(version: OSVersion<string>): string {
+  if (version.releaseModel === "rolling") {
+    return "Rolling Release Model";
+  }
+  if (version.releaseModel === "source") {
+    return "Rolling Source Release";
+  }
+  if (version.releaseModel === "immutable" && version.versionNumber.toLowerCase().includes("rolling")) {
+    return "Immutable Rolling Model";
+  }
+  if (version.releaseModel === "kernel") {
+    return `Kernel ${version.versionNumber}`;
+  }
+  return `Version ${version.versionNumber}`;
+}
+
+export function getVersionTimelineDateLabel(version: OSVersion<string>): string {
+  return version.foundedSpan ?? formatLongReleaseDate(version.releaseDate);
 }
 
 export function getVersionShortName(
@@ -142,6 +172,10 @@ export function filterVersions<TEra extends string>(
       version.lineageTrack?.label ?? "",
       version.supportStatus?.label ?? "",
       version.supportStatus?.detail ?? "",
+      version.releaseModel ?? "",
+      version.versionBadgeLabel ?? "",
+      version.packageFormat ?? "",
+      version.foundedSpan ?? "",
       version.releaseDate,
       version.releaseDateDisplay,
       formatLongReleaseDate(version.releaseDate),
@@ -262,6 +296,11 @@ function formatEraLabel(era: string): string {
     "big-cats": "Mac OS X Big Cats",
     california: "California Landmarks",
     "silicon-glass": "Apple Silicon & Liquid Glass",
+    "kernel-genesis": "Kernel Genesis",
+    "kernel-enterprise": "Enterprise & Cloud Kernel",
+    "kernel-modern": "Memory-Safe Kernel",
+    "distro-roots": "Root Distribution Families",
+    "distro-modern": "Modern Distro Variants",
   };
   if (customMap[era]) return customMap[era];
   if (!era) return era;
@@ -324,10 +363,11 @@ export function computeVersionDelta<TEra extends string>(
     const earlierTrack = earlier.lineageTrack?.label;
     const laterTrack = later.lineageTrack?.label;
     if (earlierTrack && laterTrack) {
-      specDeltaLabel =
-        earlierTrack === laterTrack
-          ? `Both on ${earlierTrack}`
-          : `${earlierTrack} to ${laterTrack}`;
+      if (earlierTrack === laterTrack) {
+        specDeltaLabel = `${getVersionSpecValue(earlier)} to ${getVersionSpecValue(later)}`;
+      } else {
+        specDeltaLabel = `${earlierTrack} to ${laterTrack}`;
+      }
     }
   } else if (catalog?.versions && catalog.versions.length > 0) {
     const earlierIdx = catalog.versions.findIndex((v) => v.id === earlier.id);
