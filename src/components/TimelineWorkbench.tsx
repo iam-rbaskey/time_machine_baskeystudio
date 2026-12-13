@@ -1,8 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ComparisonDrawer } from "@/src/components/ComparisonDrawer";
 import {
   ArrowUpRightIcon,
   ChevronLeftIcon,
@@ -13,7 +13,20 @@ import {
   SearchIcon,
   StoryViewIcon,
 } from "@/src/components/Icons";
+
+const ComparisonDrawer = dynamic(
+  () =>
+    import("@/src/components/ComparisonDrawer").then(
+      (mod) => mod.ComparisonDrawer,
+    ),
+  { ssr: false },
+);
+import {
+  ScrollDepthReveal,
+  Tilt3DFrame,
+} from "@/src/components/MotionPrimitives";
 import { ReleaseEmblem } from "@/src/components/ReleaseEmblem";
+import { ReleaseSelectDropdown } from "@/src/components/ReleaseSelectDropdown";
 import { SpecimenDossier } from "@/src/components/SpecimenDossier";
 import {
   CHANGELOG_CATEGORIES,
@@ -53,7 +66,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const stripScrollRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const hasHydratedUrlRef = useRef(false);
+  const didMountScrollRef = useRef(false);
 
   const accent = getOSAccentClasses(catalog.slug);
   const accentText = accent.text;
@@ -69,7 +82,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
     ) {
       setSelectedId(urlVersion);
     }
-    hasHydratedUrlRef.current = true;
+    didMountScrollRef.current = true;
   }, [catalog.versions]);
 
   const chronologicalIndexMap = useMemo(() => {
@@ -106,7 +119,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
   }, [filteredVersions, selectedId]);
 
   useEffect(() => {
-    if (!hasHydratedUrlRef.current || !activeVersion) {
+    if (!didMountScrollRef.current || !activeVersion) {
       return;
     }
 
@@ -117,16 +130,22 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
     }
   }, [activeVersion]);
 
+  const didRibbonScrollRef = useRef(false);
   useEffect(() => {
     if (viewMode !== "story" || !activeVersion) return;
+    const container = stripScrollRef.current;
     const activeButton = cardRefs.current.get(activeVersion.id);
-    if (activeButton) {
-      activeButton.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
-    }
+    if (!container || !activeButton) return;
+
+    const targetLeft =
+      activeButton.offsetLeft -
+      (container.clientWidth - activeButton.offsetWidth) / 2;
+
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: didRibbonScrollRef.current ? "smooth" : "auto",
+    });
+    didRibbonScrollRef.current = true;
   }, [activeVersion, viewMode]);
 
   const { prev, next } = useMemo(
@@ -267,47 +286,43 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
 
   return (
     <div className="flex w-full flex-1 flex-col bg-canvas">
-      <section className="w-full px-4 pb-8 pt-10 sm:px-8 lg:px-14 lg:pt-12 xl:px-20">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <section className="w-full px-4 pb-5 pt-5 sm:px-8 sm:pb-7 sm:pt-9 lg:px-14 lg:pt-10 xl:px-20">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div
-              className={`text-xs font-semibold uppercase tracking-[0.08em] ${accentText}`}
+              className={`text-[11px] font-semibold uppercase tracking-[0.08em] sm:text-xs ${accentText}`}
             >
               {catalog.name} · {catalog.spanLabel} · {catalog.versions.length} Releases
             </div>
 
-            <h2 className="mt-2 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-ink-primary sm:text-5xl lg:text-6xl">
+            <h2 className="mt-1.5 font-display text-3xl font-semibold leading-[1.06] tracking-[-0.035em] text-ink-primary sm:mt-2 sm:text-5xl lg:text-[3.25rem]">
               {catalog.heroHeadline ??
                 `Every ${catalog.name} release from ${catalog.inceptionYear} to today.`}
             </h2>
 
-            <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary sm:mt-3 sm:text-base lg:text-lg">
               {catalog.tagline}
             </p>
           </div>
 
-          <div className="flex w-full flex-wrap items-center gap-3 lg:w-auto lg:shrink-0 lg:flex-nowrap">
-            <select
-              aria-label="Jump to release"
-              value={activeVersion?.id ?? ""}
-              onChange={(event) => {
-                setSelectedId(event.target.value);
+          <div className="flex w-full items-center gap-2 sm:w-auto sm:shrink-0 sm:gap-3">
+            <ReleaseSelectDropdown
+              versions={catalog.versions}
+              selectedId={activeVersion?.id ?? ""}
+              onSelect={(id) => {
+                setSelectedId(id);
                 setViewMode("story");
               }}
-              className="w-full rounded-full border border-strong bg-canvas py-2 pl-4 pr-8 text-xs font-medium text-ink-primary sm:w-auto sm:text-sm"
-            >
-              {catalog.versions.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.publicName} ({item.versionNumber}) ·{" "}
-                  {extractReleaseYear(item.releaseDate)}
-                </option>
-              ))}
-            </select>
+              ariaLabel="Jump to a release"
+              accentBgClass={accentBg}
+              align="right"
+              className="min-w-0 flex-1 sm:flex-initial"
+            />
 
             <button
               type="button"
               onClick={handleOpenCompare}
-              className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-all duration-150 active:scale-[0.97] sm:text-sm ${
+              className={`flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-transform duration-150 active:scale-[0.97] sm:gap-2 sm:px-4 sm:text-sm ${
                 compareIds.length === 2
                   ? `${accentBg} text-canvas`
                   : "bg-ink-primary text-canvas hover:opacity-90"
@@ -323,9 +338,9 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-4 border-t border-hairline pt-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-1 flex-col gap-4 md:flex-row md:items-center">
-            <div className="relative flex w-full items-center rounded-full bg-surface px-4 py-2 md:w-80 md:shrink-0">
+        <div className="mt-5 flex flex-col gap-3 border-t border-hairline pt-4 sm:mt-7 sm:gap-4 sm:pt-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center md:gap-4">
+            <div className="relative flex w-full items-center rounded-full bg-surface px-3.5 py-1.5 sm:px-4 sm:py-2 md:w-72 md:shrink-0">
               <SearchIcon className="shrink-0 text-ink-muted" />
               <input
                 ref={searchInputRef}
@@ -351,13 +366,13 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
             <div
               role="group"
               aria-label="Filter by era"
-              className="flex items-center gap-5 overflow-x-auto py-1"
+              className="flex items-center gap-4 overflow-x-auto py-1 sm:gap-5"
             >
               <button
                 type="button"
                 onClick={() => setEraFilter("ALL")}
                 aria-pressed={eraFilter === "ALL"}
-                className={`shrink-0 border-b-2 pb-1 text-sm font-medium transition-colors ${
+                className={`min-h-[36px] shrink-0 border-b-2 px-0.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                   eraFilter === "ALL"
                     ? "border-ink-primary text-ink-primary"
                     : "border-transparent text-ink-secondary hover:text-ink-primary"
@@ -374,7 +389,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                     type="button"
                     onClick={() => setEraFilter(era.id)}
                     aria-pressed={isSelected}
-                    className={`shrink-0 border-b-2 pb-1 text-sm font-medium transition-colors ${
+                    className={`min-h-[36px] shrink-0 border-b-2 px-0.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                       isSelected
                         ? "border-ink-primary text-ink-primary"
                         : "border-transparent text-ink-secondary hover:text-ink-primary"
@@ -548,7 +563,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
               ) : (
                 <div
                   ref={stripScrollRef}
-                  className="flex flex-1 snap-x gap-3 overflow-x-auto pb-1"
+                  className="flex flex-1 gap-2.5 overflow-x-auto pb-1 sm:gap-3"
                 >
                   {filteredVersions.map((version) => {
                     const isActive = version.id === activeVersion?.id;
@@ -566,10 +581,10 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                         }}
                         onClick={() => setSelectedId(version.id)}
                         aria-current={isActive ? "true" : undefined}
-                        className={`group flex w-[144px] shrink-0 snap-start flex-col items-start gap-2.5 rounded-2xl border p-3.5 text-left transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] ${
+                        className={`tm-card-interactive group flex w-[124px] shrink-0 flex-col items-start gap-2 rounded-2xl border p-2.5 text-left sm:w-[144px] sm:gap-2.5 sm:p-3.5 ${
                           isActive
                             ? "border-ink-primary bg-canvas"
-                            : "border-transparent bg-canvas hover:-translate-y-0.5 hover:border-strong"
+                            : "border-transparent bg-canvas hover:border-strong"
                         }`}
                       >
                         <div className="flex w-full items-center justify-between gap-2">
@@ -577,7 +592,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                             versionId={version.id}
                             versionNumber={version.versionNumber}
                             size="sm"
-                            className={`transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 ${
+                            className={`transition-transform duration-150 group-hover:scale-105 ${
                               isActive ? accentSoft : ""
                             }`}
                           />
@@ -730,110 +745,115 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                 />
 
                 {catalog.namingShifts && catalog.namingShifts.length > 0 ? (
-                  <section
-                    aria-label="Naming and platform shifts"
-                    className="w-full px-4 pb-6 sm:px-8 lg:px-14 xl:px-20"
-                  >
-                    <div className="rounded-3xl bg-surface p-6 sm:p-10 lg:p-12">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
-                          {catalog.shiftsHeading ?? `How ${catalog.name} naming evolved`}
-                        </h2>
-                        <span className="text-xs text-ink-muted">
-                          {catalog.architectureNote}
-                        </span>
-                      </div>
+                  <ScrollDepthReveal>
+                    <section
+                      aria-label="Naming and platform shifts"
+                      className="tm-lazy-section w-full px-4 pb-5 sm:px-8 lg:px-14 xl:px-20"
+                    >
+                      <div className="rounded-2xl bg-surface p-5 sm:rounded-3xl sm:p-8 lg:p-10">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+                            {catalog.shiftsHeading ?? `How ${catalog.name} names evolved`}
+                          </h2>
+                          <span className="text-xs text-ink-muted">
+                            {catalog.architectureNote}
+                          </span>
+                        </div>
 
-                      <div
-                        className={
-                          catalog.namingShifts.length === 4
-                            ? "mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"
-                            : "mt-6 grid grid-cols-1 gap-4 md:grid-cols-3"
-                        }
-                      >
-                        {catalog.namingShifts.map((shift) => (
-                          <div
-                            key={shift.label}
-                            className="rounded-2xl bg-canvas p-5"
-                          >
-                            <div className={`font-mono text-xs font-medium ${accentText}`}>
-                              {shift.span}
+                        <div
+                          className={
+                            catalog.namingShifts.length === 4
+                              ? "mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"
+                              : "mt-6 grid grid-cols-1 gap-4 md:grid-cols-3"
+                          }
+                        >
+                          {catalog.namingShifts.map((shift) => (
+                            <div
+                              key={shift.label}
+                              className="rounded-2xl bg-canvas p-5"
+                            >
+                              <div className={`font-mono text-xs font-medium ${accentText}`}>
+                                {shift.span}
+                              </div>
+                              <h3 className="mt-1.5 font-display text-lg font-semibold text-ink-primary">
+                                {shift.label}
+                              </h3>
+                              <p className="mt-2 text-xs leading-relaxed text-ink-secondary sm:text-sm">
+                                {shift.detail}
+                              </p>
                             </div>
-                            <h3 className="mt-1.5 font-display text-lg font-semibold text-ink-primary">
-                              {shift.label}
-                            </h3>
-                            <p className="mt-2 text-xs leading-relaxed text-ink-secondary sm:text-sm">
-                              {shift.detail}
-                            </p>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  </section>
+                    </section>
+                  </ScrollDepthReveal>
                 ) : null}
 
                 {firstRelease && latestRelease ? (
-                  <section
-                    aria-label="Compare generations"
-                    className="w-full px-4 pb-12 sm:px-8 lg:px-14 xl:px-20"
-                  >
-                    <div className="rounded-3xl bg-surface px-6 py-10 text-center sm:px-12 sm:py-14">
-                      <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-ink-primary sm:text-4xl">
-                        See how far {catalog.name} has come.
-                      </h2>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleOpenPairCompare(
-                            firstRelease.id,
-                            activeVersion.id === firstRelease.id
-                              ? latestRelease.id
-                              : activeVersion.id,
-                          )
-                        }
-                        className={`mt-3 inline-flex items-center gap-1 text-sm font-medium hover:underline ${accentText}`}
-                      >
-                        <span>
-                          Compare {firstRelease.publicName} with{" "}
-                          {activeVersion.id === firstRelease.id
-                            ? latestRelease.publicName
-                            : activeVersion.publicName}
-                        </span>
-                        <ChevronRightIcon />
-                      </button>
+                  <ScrollDepthReveal>
+                    <section
+                      aria-label="Compare generations"
+                      className="tm-lazy-section w-full px-4 pb-10 sm:px-8 lg:px-14 xl:px-20"
+                    >
+                      <div className="rounded-2xl bg-surface px-5 py-8 text-center sm:rounded-3xl sm:px-10 sm:py-12">
+                        <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-ink-primary sm:text-4xl">
+                          See how far {catalog.name} has come.
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleOpenPairCompare(
+                              firstRelease.id,
+                              activeVersion.id === firstRelease.id
+                                ? latestRelease.id
+                                : activeVersion.id,
+                            )
+                          }
+                          className={`mt-3 inline-flex items-center gap-1 text-sm font-medium hover:underline ${accentText}`}
+                        >
+                          <span>
+                            Compare {firstRelease.publicName} with{" "}
+                            {activeVersion.id === firstRelease.id
+                              ? latestRelease.publicName
+                              : activeVersion.publicName}
+                          </span>
+                          <ChevronRightIcon />
+                        </button>
 
-                      <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-2">
-                        {[
-                          firstRelease,
-                          activeVersion.id === firstRelease.id
-                            ? latestRelease
-                            : activeVersion,
-                        ].map((item) => (
-                          <div
-                            key={item.id}
-                            className="flex flex-col items-center rounded-2xl bg-canvas p-8"
-                          >
-                            <ReleaseEmblem
-                              versionId={item.id}
-                              versionNumber={item.versionNumber}
-                              size="lg"
-                            />
-                            <h3 className="mt-4 font-display text-xl font-semibold text-ink-primary">
-                              {item.publicName}
-                            </h3>
-                            <p className="mt-1 font-mono text-xs text-ink-muted">
-                              {getVersionBadgeLabel(item)} ·{" "}
-                              {extractReleaseYear(item.releaseDate)} ·{" "}
-                              {getVersionSpecValue(item)}
-                            </p>
-                            <p className="mt-2 text-xs text-ink-secondary">
-                              {item.flagshipDevice}
-                            </p>
-                          </div>
-                        ))}
+                        <div className="mx-auto mt-8 grid max-w-4xl grid-cols-1 gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6">
+                          {[
+                            firstRelease,
+                            activeVersion.id === firstRelease.id
+                              ? latestRelease
+                              : activeVersion,
+                          ].map((item) => (
+                            <Tilt3DFrame key={item.id} maxTilt={5}>
+                              <div className="flex h-full flex-col items-center rounded-2xl border border-hairline bg-canvas p-6 sm:p-8">
+                                <div className="tm-depth-front">
+                                  <ReleaseEmblem
+                                    versionId={item.id}
+                                    versionNumber={item.versionNumber}
+                                    size="lg"
+                                  />
+                                </div>
+                                <h3 className="mt-4 font-display text-xl font-semibold text-ink-primary">
+                                  {item.publicName}
+                                </h3>
+                                <p className="mt-1 font-mono text-xs text-ink-muted">
+                                  {getVersionBadgeLabel(item)} ·{" "}
+                                  {extractReleaseYear(item.releaseDate)} ·{" "}
+                                  {getVersionSpecValue(item)}
+                                </p>
+                                <p className="mt-2 text-xs text-ink-secondary">
+                                  {item.flagshipDevice}
+                                </p>
+                              </div>
+                            </Tilt3DFrame>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  </section>
+                    </section>
+                  </ScrollDepthReveal>
                 ) : null}
               </>
             ) : (
@@ -880,7 +900,7 @@ export function TimelineWorkbench({ catalog }: TimelineWorkbenchProps) {
                 return (
                   <div
                     key={version.id}
-                    className={`group flex flex-col justify-between rounded-2xl border p-5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 ${
+                    className={`tm-card-interactive tm-lazy-section group flex flex-col justify-between rounded-2xl border p-4 sm:p-5 ${
                       isSelected
                         ? "border-ink-primary bg-surface"
                         : "border-transparent bg-surface hover:border-strong"

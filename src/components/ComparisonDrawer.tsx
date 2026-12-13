@@ -2,6 +2,7 @@
 
 import { CloseIcon, CompareSplitIcon } from "@/src/components/Icons";
 import { ReleaseEmblem } from "@/src/components/ReleaseEmblem";
+import { ReleaseSelectDropdown } from "@/src/components/ReleaseSelectDropdown";
 import {
   CHANGELOG_CATEGORY_LABELS,
   computeVersionDelta,
@@ -41,7 +42,9 @@ export function ComparisonDrawer({
 
   const delta = computeVersionDelta(first, second, catalog);
   const columns = [delta.earlier, delta.later] as const;
-  const accentText = getOSAccentClasses(catalog.slug).text;
+  const accent = getOSAccentClasses(catalog.slug);
+  const accentText = accent.text;
+  const accentBg = accent.bg;
 
   return (
     <div
@@ -84,72 +87,60 @@ export function ComparisonDrawer({
 
       <div className="flex-1 overflow-y-auto bg-canvas">
         <div className="flex w-full flex-col gap-6 px-4 py-8 sm:px-8 lg:px-14 xl:px-20">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="flex flex-col gap-2 rounded-2xl bg-surface px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-              <label
-                htmlFor="compare-slot-a"
-                className="text-xs font-medium text-ink-muted"
-              >
-                First Release
-              </label>
-              <select
-                id="compare-slot-a"
-                value={first.id}
-                onChange={(event) => onChangeFirstId(event.target.value)}
-                className="w-full rounded-full border border-strong bg-canvas px-4 py-1.5 text-xs font-medium text-ink-primary sm:w-auto sm:min-w-[220px]"
-              >
-                {allVersions.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.versionBadgeLabel ?? item.versionNumber} · {item.publicName}
-                  </option>
-                ))}
-              </select>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
+            <div className="flex flex-col gap-2 rounded-2xl bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
+              <span className="text-xs font-medium text-ink-muted">
+                First Choice
+              </span>
+              <ReleaseSelectDropdown
+                versions={allVersions}
+                selectedId={first.id}
+                onSelect={onChangeFirstId}
+                ariaLabel="Choose first release to compare"
+                accentBgClass={accentBg}
+                align="right"
+                className="w-full sm:w-auto"
+              />
             </div>
 
-            <div className="flex flex-col gap-2 rounded-2xl bg-surface px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-              <label
-                htmlFor="compare-slot-b"
-                className="text-xs font-medium text-ink-muted"
-              >
-                Second Release
-              </label>
-              <select
-                id="compare-slot-b"
-                value={second.id}
-                onChange={(event) => onChangeSecondId(event.target.value)}
-                className="w-full rounded-full border border-strong bg-canvas px-4 py-1.5 text-xs font-medium text-ink-primary sm:w-auto sm:min-w-[220px]"
-              >
-                {allVersions.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.versionBadgeLabel ?? item.versionNumber} · {item.publicName}
-                  </option>
-                ))}
-              </select>
+            <div className="flex flex-col gap-2 rounded-2xl bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
+              <span className="text-xs font-medium text-ink-muted">
+                Second Choice
+              </span>
+              <ReleaseSelectDropdown
+                versions={allVersions}
+                selectedId={second.id}
+                onSelect={onChangeSecondId}
+                ariaLabel="Choose second release to compare"
+                accentBgClass={accentBg}
+                align="right"
+                className="w-full sm:w-auto"
+              />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl bg-surface p-5">
-              <div className="text-xs text-ink-muted">Time Between Releases</div>
-              <div className="mt-1.5 font-display text-lg font-semibold text-ink-primary">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            <div className="rounded-2xl bg-surface p-4 sm:p-5">
+              <div className="text-[11px] text-ink-muted sm:text-xs">Time Between Them</div>
+              <div className="mt-1 font-display text-sm font-semibold text-ink-primary sm:mt-1.5 sm:text-lg">
                 {delta.elapsedLabel}
               </div>
             </div>
-            <div className="rounded-2xl bg-surface p-5">
-              <div className="text-xs text-ink-muted">{catalog.specFieldLabel}</div>
-              <div className="mt-1.5 font-display text-lg font-semibold text-accent-spec">
+            <div className="rounded-2xl bg-surface p-4 sm:p-5">
+              <div className="text-[11px] text-ink-muted sm:text-xs">Platform Jump</div>
+              <div className="mt-1 font-display text-sm font-semibold text-accent-spec sm:mt-1.5 sm:text-lg">
                 {delta.specDeltaLabel}
               </div>
             </div>
-            <div className="rounded-2xl bg-surface p-5">
-              <div className="text-xs text-ink-muted">Era Progression</div>
-              <div className={`mt-1.5 font-display text-lg font-semibold ${accentText}`}>
+            <div className="rounded-2xl bg-surface p-4 sm:p-5">
+              <div className="text-[11px] text-ink-muted sm:text-xs">How the Era Changed</div>
+              <div className={`mt-1 font-display text-sm font-semibold sm:mt-1.5 sm:text-lg ${accentText}`}>
                 {delta.eraTransitionLabel}
               </div>
             </div>
-            <div className="rounded-2xl bg-surface p-5">
-              <div className="text-xs text-ink-muted">Flagship Hardware</div>
-              <div className="mt-1.5 truncate font-display text-base font-semibold text-ink-secondary">
+            <div className="rounded-2xl bg-surface p-4 sm:p-5">
+              <div className="text-[11px] text-ink-muted sm:text-xs">Devices Then & Now</div>
+              <div className="mt-1 truncate font-display text-sm font-semibold text-ink-secondary sm:mt-1.5 sm:text-base">
                 {delta.earlier.flagshipDevice} to {delta.later.flagshipDevice}
               </div>
             </div>
@@ -171,7 +162,7 @@ export function ComparisonDrawer({
                   />
                   <div>
                     <div className="text-xs font-medium text-ink-muted">
-                      {columnIdx === 0 ? "Earlier Release" : "Later Release"} ·{" "}
+                      {columnIdx === 0 ? "Earlier" : "Newer"} ·{" "}
                       {getVersionTimelineDateLabel(item)}
                     </div>
                     <h3 className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-ink-primary">
@@ -195,7 +186,7 @@ export function ComparisonDrawer({
 
                 <div>
                   <h4 className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted">
-                    Key Highlights
+                    Big Changes
                   </h4>
                   <ul className="mt-3 space-y-3">
                     {item.headlineFeatures.map((feature) => (
@@ -216,7 +207,7 @@ export function ComparisonDrawer({
 
                 <div>
                   <h4 className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted">
-                    Under the Hood
+                    Behind the Scenes
                   </h4>
                   <ul className="mt-3 divide-y divide-hairline rounded-2xl bg-canvas">
                     {item.changelog.map((entry, entryIdx) => (
@@ -237,7 +228,7 @@ export function ComparisonDrawer({
 
                 <div className="rounded-2xl bg-accent-event-soft p-5">
                   <div className="text-xs font-semibold text-accent-event">
-                    Cultural Moment · {item.culturalEvent.year}
+                    What Happened That Year · {item.culturalEvent.year}
                   </div>
                   <div className="mt-1 font-display text-lg font-semibold text-ink-primary">
                     {item.culturalEvent.headline}

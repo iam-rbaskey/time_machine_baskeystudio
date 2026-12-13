@@ -1,11 +1,12 @@
 interface ReleaseEmblemProps {
   versionId: string;
   versionNumber: string;
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
   className?: string;
 }
 
 const SIZE_MAP = {
+  xs: { box: "h-7 w-7 rounded-lg", svg: 20 },
   sm: { box: "h-11 w-11 rounded-xl", svg: 30 },
   md: { box: "h-14 w-14 rounded-2xl", svg: 38 },
   lg: { box: "h-20 w-20 rounded-2xl", svg: 56 },

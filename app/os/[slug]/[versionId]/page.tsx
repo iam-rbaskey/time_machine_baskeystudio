@@ -10,7 +10,11 @@ import {
   getOSVersion,
   OS_CATALOGS,
 } from "@/src/data/os";
-import { getAdjacentVersions, getVersionSpecValue } from "@/src/lib/archive";
+import {
+  getAdjacentVersions,
+  getVersionHeadingLabel,
+  getVersionSpecValue,
+} from "@/src/lib/archive";
 import {
   buildPageMetadata,
   buildVersionJsonLd,
@@ -98,7 +102,7 @@ export default async function SpecimenPage({ params }: SpecimenPageProps) {
           </Link>
 
           <span className="text-xs text-ink-muted">
-            {version.publicName} · Version {version.versionNumber}
+            {version.publicName} · {getVersionHeadingLabel(version)}
           </span>
         </div>
       </div>
@@ -126,7 +130,7 @@ export default async function SpecimenPage({ params }: SpecimenPageProps) {
                     className="flex items-center gap-1 px-3 py-2 text-xs font-medium text-ink-primary hover:bg-well"
                   >
                     <ChevronLeftIcon />
-                    <span>{prev.versionNumber}</span>
+                    <span>{prev.versionBadgeLabel ?? prev.versionNumber}</span>
                   </Link>
                 ) : (
                   <span className="flex items-center gap-1 px-3 py-2 text-xs text-ink-muted">
@@ -140,7 +144,7 @@ export default async function SpecimenPage({ params }: SpecimenPageProps) {
                     href={`/os/${catalog.slug}/${next.id}`}
                     className="flex items-center gap-1 px-3 py-2 text-xs font-medium text-ink-primary hover:bg-well"
                   >
-                    <span>{next.versionNumber}</span>
+                    <span>{next.versionBadgeLabel ?? next.versionNumber}</span>
                     <ChevronRightIcon />
                   </Link>
                 ) : (

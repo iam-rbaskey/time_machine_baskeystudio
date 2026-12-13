@@ -52,11 +52,11 @@ export const CHANGELOG_CATEGORIES: readonly ChangelogCategory[] = [
 ] as const;
 
 export const CHANGELOG_CATEGORY_LABELS: Record<ChangelogCategory, string> = {
-  UI: "Interface",
-  SYSTEM: "System",
-  SECURITY: "Security",
-  HARDWARE: "Hardware",
-  DEVELOPER: "Developer",
+  UI: "Look & Design",
+  SYSTEM: "Speed & Core",
+  SECURITY: "Safety & Privacy",
+  HARDWARE: "Devices",
+  DEVELOPER: "For Builders",
 };
 
 export type SortOrder = "asc" | "desc";

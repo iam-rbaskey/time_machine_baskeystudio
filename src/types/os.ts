@@ -59,6 +59,16 @@ export interface OSSubVersion {
   detail: string;
 }
 
+export interface OSMediaAsset {
+  src: string;
+  alt: string;
+  label: string;
+  caption?: string;
+  kind: "photo" | "studio";
+  credit?: string;
+  creditUrl?: string;
+}
+
 export interface OSVersion<TEra extends string = AndroidEra> {
   id: string; // e.g., "android-1-0", "ios-7", "win-95"
   versionNumber: string; // e.g., "1.0", "4.4", "17", "26", "95", "Rolling"
@@ -78,6 +88,8 @@ export interface OSVersion<TEra extends string = AndroidEra> {
   lineageTrack?: OSLineageTrack;
   subVersions?: readonly OSSubVersion[];
   flagshipDevice: string; // Launch hardware or platform target
+  deviceImage?: OSMediaAsset;
+  releaseImage?: OSMediaAsset;
   supportStatus?: OSSupportStatus;
   versionJumpNote?: string;
   summary: string; // 2 concise editorial sentences

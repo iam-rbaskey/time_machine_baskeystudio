@@ -9,6 +9,13 @@ import {
 } from "@/src/components/LandingArchivePreview";
 import { OSLogo } from "@/src/components/OSLogo";
 import {
+  ParallaxFloatPlane,
+  ScrollDepthReveal,
+  Tilt3DFrame,
+} from "@/src/components/MotionPrimitives";
+import { ReleaseEmblem } from "@/src/components/ReleaseEmblem";
+import { getPlannedCategories } from "@/src/data/categories";
+import {
   ANDROID_CATALOG,
   getArchivedCatalogs,
   IOS_CATALOG,
@@ -87,39 +94,75 @@ const FEATURED_LINUX_IDS = [
   "linux-7-3",
 ] as const;
 
-const FUTURE_TECH_COLLECTIONS = [
+const HERO_PARALLAX_COLUMNS = [
   {
-    code: "01",
-    title: "Web Browsers & Engines",
-    span: "1993 – 2026",
-    description:
-      "Mosaic, Netscape, Internet Explorer, Firefox, WebKit, and Chromium—tracing how the document web became an application runtime.",
+    speed: -0.05,
+    tiltDeg: -1.2,
+    depthZ: 10,
+    items: [
+      {
+        id: "mac-system-1",
+        versionNumber: "1.0",
+        label: "System 1",
+        year: "1984",
+        href: "/os/macos/mac-system-1",
+      },
+      {
+        id: "win-95",
+        versionNumber: "95",
+        label: "Windows 95",
+        year: "1995",
+        href: "/os/windows/win-95",
+      },
+    ],
   },
   {
-    code: "02",
-    title: "Design & Creative Software",
-    span: "1987 – 2026",
-    description:
-      "Early bitmap paint editors, Illustrator, Photoshop, Sketch, and collaborative vector tools that changed visual craft.",
+    speed: 0.06,
+    tiltDeg: 1,
+    depthZ: 28,
+    items: [
+      {
+        id: "ios-1",
+        versionNumber: "1",
+        label: "iPhone OS 1",
+        year: "2007",
+        href: "/os/ios/ios-1",
+      },
+      {
+        id: "android-1-0",
+        versionNumber: "1.0",
+        label: "Android 1.0",
+        year: "2008",
+        href: "/os/android/android-1-0",
+      },
+    ],
   },
   {
-    code: "03",
-    title: "Developer Tools & Languages",
-    span: "1972 – 2026",
-    description:
-      "Unix shells, source control milestones, compilers, Node.js, TypeScript, and modern local-first toolchains.",
-  },
-  {
-    code: "04",
-    title: "Landmark Computing Hardware",
-    span: "1977 – 2026",
-    description:
-      "Personal computers, early smartphones, handheld gaming devices, and custom silicon transitions paired with their software.",
+    speed: -0.035,
+    tiltDeg: -0.8,
+    depthZ: 18,
+    items: [
+      {
+        id: "mac-os-11",
+        versionNumber: "11",
+        label: "macOS 11",
+        year: "2020",
+        href: "/os/macos/mac-os-11",
+      },
+      {
+        id: "linux-7-3",
+        versionNumber: "7.3",
+        label: "Linux 7.3",
+        year: "2026",
+        href: "/os/linux/linux-7-3",
+      },
+    ],
   },
 ] as const;
 
 export default function LandingPage() {
   const archivedCatalogs = getArchivedCatalogs();
+  const plannedCategories = getPlannedCategories();
   const totalLiveReleases = archivedCatalogs.reduce(
     (sum, catalog) => sum + catalog.versions.length,
     0,
@@ -174,305 +217,306 @@ export default function LandingPage() {
 
       <ArchiveMasthead catalogs={OS_CATALOGS} activeSlug="home" />
 
-      <main className="flex w-full flex-1 flex-col gap-10 px-4 py-10 sm:px-8 lg:gap-14 lg:px-14 lg:py-16 xl:px-20">
+      <main className="flex w-full flex-1 flex-col gap-12 px-4 py-8 sm:gap-16 sm:px-8 sm:py-12 lg:gap-20 lg:px-14 lg:py-16 xl:px-20">
         <section aria-label="Introduction" className="w-full">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-4xl">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-accent-android">
-                <span>Time Machine</span>
-                <span aria-hidden="true" className="text-ink-muted">
-                  ·
-                </span>
-                <a
-                  href="https://baskeys.in"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-ink-secondary transition-colors hover:text-ink-primary"
-                >
-                  A Unit of BASKEYS STUDIO
-                </a>
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            <div className="lg:col-span-6">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-accent-android sm:text-xs">
+                Time Machine
               </div>
 
-              <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.04] tracking-[-0.035em] text-ink-primary sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
-                A living museum of the software and technology that shaped today.
+              <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.04] tracking-[-0.035em] text-ink-primary sm:text-5xl lg:text-6xl">
+                See how everyday tech grew up.
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-[1.7] text-ink-secondary sm:text-lg">
-                Software moves so fast that entire eras disappear behind overnight updates. Time Machine exists to preserve those turning points—starting with operating systems and growing into browsers, creative software, developer tools, and landmark hardware.
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">
+                Explore the phones, computers, and systems that shaped daily life—explained clearly for everyone, from version 1.0 to today.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
                   href="/os/android"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-ink-primary px-6 py-3 text-sm font-medium text-canvas transition-transform duration-150 hover:opacity-90 active:scale-[0.98]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-ink-primary px-6 py-2.5 text-sm font-medium text-canvas transition-transform duration-150 hover:opacity-90 active:scale-[0.97]"
                 >
-                  <span>Explore Android</span>
-                  <ChevronRightIcon />
-                </Link>
-
-                <Link
-                  href="/os/ios"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-strong bg-canvas px-6 py-3 text-sm font-medium text-ink-primary transition-colors hover:border-ink-primary hover:bg-surface"
-                >
-                  <span>Explore iOS</span>
-                  <ChevronRightIcon />
-                </Link>
-
-                <Link
-                  href="/os/windows"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-strong bg-canvas px-6 py-3 text-sm font-medium text-ink-primary transition-colors hover:border-ink-primary hover:bg-surface"
-                >
-                  <span>Explore Windows</span>
-                  <ChevronRightIcon />
-                </Link>
-
-                <Link
-                  href="/os/macos"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-strong bg-canvas px-6 py-3 text-sm font-medium text-ink-primary transition-colors hover:border-ink-primary hover:bg-surface"
-                >
-                  <span>Explore macOS</span>
-                  <ChevronRightIcon />
-                </Link>
-
-                <Link
-                  href="/os/linux"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-strong bg-canvas px-6 py-3 text-sm font-medium text-ink-primary transition-colors hover:border-ink-primary hover:bg-surface"
-                >
-                  <span>Explore Linux</span>
+                  <span>Start Exploring</span>
                   <ChevronRightIcon />
                 </Link>
 
                 <Link
                   href="/systems"
-                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-medium text-ink-secondary transition-colors hover:text-ink-primary"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-strong bg-canvas px-6 py-2.5 text-sm font-medium text-ink-primary transition-colors hover:border-ink-primary hover:bg-surface active:scale-[0.97]"
                 >
-                  <span>All Wings</span>
+                  <span>All Systems</span>
                   <ArrowUpRightIcon />
                 </Link>
               </div>
             </div>
+
+            <div className="lg:col-span-6">
+              <div
+                aria-label="Interactive milestone depth preview"
+                className="overflow-hidden rounded-3xl bg-surface p-4 sm:p-7"
+              >
+                <div className="grid grid-cols-3 gap-2.5 py-2 sm:gap-4 sm:py-4">
+                  {HERO_PARALLAX_COLUMNS.map((column, colIdx) => (
+                    <ParallaxFloatPlane
+                      key={colIdx}
+                      speed={column.speed}
+                      tiltDeg={column.tiltDeg}
+                      depthZ={column.depthZ}
+                      className={`flex flex-col gap-2.5 sm:gap-4 ${
+                        colIdx === 1 ? "mt-5 sm:mt-8" : ""
+                      }`}
+                    >
+                      {column.items.map((item) => (
+                        <Tilt3DFrame key={item.id} maxTilt={7}>
+                          <Link
+                            href={item.href}
+                            className="tm-card-interactive flex flex-col items-center rounded-2xl border border-hairline bg-canvas p-3 text-center hover:border-strong sm:p-5"
+                          >
+                            <div className="tm-depth-front">
+                              <ReleaseEmblem
+                                versionId={item.id}
+                                versionNumber={item.versionNumber}
+                                size="sm"
+                                className="sm:h-14 sm:w-14"
+                              />
+                            </div>
+                            <span className="mt-2.5 line-clamp-1 font-display text-[11px] font-semibold text-ink-primary sm:mt-3 sm:text-xs">
+                              {item.label}
+                            </span>
+                            <span className="font-mono text-[10px] text-ink-muted">
+                              {item.year}
+                            </span>
+                          </Link>
+                        </Tilt3DFrame>
+                      ))}
+                    </ParallaxFloatPlane>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-2 gap-4 lg:mt-12 lg:grid-cols-4">
-            <div className="flex min-h-[140px] flex-col items-center justify-center rounded-2xl bg-surface p-5 text-center sm:min-h-[152px] sm:p-6">
-              <div className="font-display text-3xl font-semibold tracking-[-0.04em] text-ink-primary tabular-nums sm:text-4xl lg:text-5xl">
-                {totalLiveReleases}
+          <ScrollDepthReveal delayMs={40}>
+            <div className="mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-4">
+              <div className="flex min-h-[104px] flex-col items-center justify-center rounded-2xl bg-surface p-4 text-center sm:min-h-[128px] sm:p-6">
+                <div className="font-display text-3xl font-semibold tracking-[-0.04em] text-ink-primary tabular-nums sm:text-4xl">
+                  {totalLiveReleases}
+                </div>
+                <div className="mt-1.5 text-xs font-medium text-ink-secondary sm:text-sm">
+                  Milestones
+                </div>
               </div>
-              <div className="mt-2 text-xs font-medium text-ink-secondary sm:text-sm">
-                Releases Live Now
-              </div>
-            </div>
 
-            <div className="flex min-h-[140px] flex-col items-center justify-center rounded-2xl bg-surface p-5 text-center sm:min-h-[152px] sm:p-6">
-              <div className="whitespace-nowrap font-display text-2xl font-semibold tracking-[-0.04em] text-ink-primary tabular-nums sm:text-4xl lg:text-5xl">
-                1984–26
+              <div className="flex min-h-[104px] flex-col items-center justify-center rounded-2xl bg-surface p-4 text-center sm:min-h-[128px] sm:p-6">
+                <div className="whitespace-nowrap font-display text-2xl font-semibold tracking-[-0.04em] text-ink-primary tabular-nums sm:text-4xl">
+                  1984–26
+                </div>
+                <div className="mt-1.5 text-xs font-medium text-ink-secondary sm:text-sm">
+                  Years Covered
+                </div>
               </div>
-              <div className="mt-2 text-xs font-medium text-ink-secondary sm:text-sm">
-                Forty-Two Years Tracked
-              </div>
-            </div>
 
-            <div className="flex min-h-[140px] flex-col items-center justify-center rounded-2xl bg-surface p-5 text-center sm:min-h-[152px] sm:p-6">
-              <div className="font-display text-3xl font-semibold tracking-[-0.04em] text-ink-primary tabular-nums sm:text-4xl lg:text-5xl">
-                {archivedCatalogs.length} of {OS_CATALOGS.length}
+              <div className="flex min-h-[104px] flex-col items-center justify-center rounded-2xl bg-surface p-4 text-center sm:min-h-[128px] sm:p-6">
+                <div className="font-display text-3xl font-semibold tracking-[-0.04em] text-ink-primary tabular-nums sm:text-4xl">
+                  {archivedCatalogs.length}
+                </div>
+                <div className="mt-1.5 text-xs font-medium text-ink-secondary sm:text-sm">
+                  Platforms Live
+                </div>
               </div>
-              <div className="mt-2 text-xs font-medium text-ink-secondary sm:text-sm">
-                All Five OS Wings Live
-              </div>
-            </div>
 
-            <div className="flex min-h-[140px] flex-col items-center justify-center rounded-2xl bg-surface p-5 text-center sm:min-h-[152px] sm:p-6">
-              <div className="font-display text-2xl font-semibold tracking-[-0.03em] text-ink-primary sm:text-3xl">
-                Beyond OS
-              </div>
-              <div className="mt-2 text-xs font-medium text-ink-secondary sm:text-sm">
-                Software & Tech Next
+              <div className="flex min-h-[104px] flex-col items-center justify-center rounded-2xl bg-surface p-4 text-center sm:min-h-[128px] sm:p-6">
+                <div className="font-display text-xl font-semibold tracking-[-0.03em] text-ink-primary sm:text-3xl">
+                  For Everyone
+                </div>
+                <div className="mt-1.5 text-xs font-medium text-ink-secondary sm:text-sm">
+                  Zero Tech Jargon
+                </div>
               </div>
             </div>
-          </div>
+          </ScrollDepthReveal>
         </section>
 
         <LandingArchivePreview collections={featuredCollections} />
 
-        <section
-          aria-label="Why Time Machine exists"
-          className="grid grid-cols-1 gap-5 lg:grid-cols-2"
-        >
-          <div className="flex flex-col justify-between rounded-3xl bg-surface p-7 sm:p-10 lg:p-12">
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.06em] text-accent-event">
-                Why It Exists
-              </div>
-              <h2 className="mt-2.5 font-display text-2xl font-semibold leading-tight tracking-[-0.025em] text-ink-primary sm:text-3xl">
-                Preserving context, not just version numbers.
-              </h2>
-              <p className="mt-4 text-sm leading-[1.7] text-ink-secondary sm:text-base">
-                Changelogs alone miss why a release mattered. Time Machine connects each milestone to the phone or computer it launched on, the visual emblem that represented it, and the cultural moment happening around it—so anyone can understand how computing actually changed.
-              </p>
-            </div>
-
-            <div className="mt-8 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-canvas p-4">
-                <div className="text-xs font-semibold text-ink-primary">
-                  Visual Iconography
-                </div>
-                <div className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                  Custom vector emblems crafted for every OS release and distribution milestone.
-                </div>
-              </div>
-              <div className="rounded-2xl bg-canvas p-4">
-                <div className="text-xs font-semibold text-ink-primary">
-                  Side-by-Side Diffs
-                </div>
-                <div className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                  Compare generations across years, kernel tracks, and launch hardware.
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col justify-between rounded-3xl bg-surface p-7 sm:p-10 lg:p-12">
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.06em] text-accent-android">
-                Expanding Scope
-              </div>
-              <h2 className="mt-2.5 font-display text-2xl font-semibold leading-tight tracking-[-0.025em] text-ink-primary sm:text-3xl">
-                Starting with Operating Systems. Built for all of tech history.
-              </h2>
-              <p className="mt-4 text-sm leading-[1.7] text-ink-secondary sm:text-base">
-                Android, iOS, Microsoft Windows, macOS, and Linux are all live in Time Machine today. Beyond operating systems, the archive is structured to welcome histories of web browsers, creative software, developer platforms, and defining consumer hardware.
-              </p>
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-canvas px-5 py-4">
+        <ScrollDepthReveal>
+          <section
+            aria-label="Why Time Machine exists"
+            className="tm-lazy-section grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2"
+          >
+            <div className="flex flex-col justify-between rounded-3xl bg-surface p-6 sm:p-10">
               <div>
-                <div className="text-xs font-medium text-ink-muted">
-                  A Unit of
+                <div className="text-xs font-semibold uppercase tracking-[0.06em] text-accent-event">
+                  Built For Everyone
                 </div>
-                <div className="mt-0.5 font-display text-base font-semibold text-ink-primary">
-                  BASKEYS STUDIO
-                </div>
+                <h2 className="mt-3 font-display text-2xl font-semibold leading-tight tracking-[-0.025em] text-ink-primary sm:text-3xl">
+                  Why a museum for software?
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-base">
+                  Updates wipe away old designs overnight. Time Machine preserves each era with the iconic devices people held and the real stories behind them.
+                </p>
               </div>
 
-              <a
-                href="https://baskeys.in"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center rounded-full bg-surface px-4 py-2 text-xs font-medium text-ink-primary transition-colors hover:bg-well"
-              >
-                Visit baskeys.in
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section aria-label="Operating system archives">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-4">
-            <div>
-              <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
-                Operating System Wings
-              </h2>
-              <p className="mt-1 text-sm text-ink-secondary">
-                Android, iOS, Windows, macOS, and Linux are all open to explore
-              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <span className="rounded-full bg-canvas px-3.5 py-1.5 text-xs font-medium text-ink-primary">
+                  Custom Visual Icons
+                </span>
+                <span className="rounded-full bg-canvas px-3.5 py-1.5 text-xs font-medium text-ink-primary">
+                  Side-by-Side Comparison
+                </span>
+              </div>
             </div>
 
-            <Link
-              href="/systems"
-              className="inline-flex items-center gap-1 text-sm font-medium text-ink-primary hover:underline"
-            >
-              <span>View Full Directory</span>
-              <ChevronRightIcon />
-            </Link>
-          </div>
+            <div className="flex flex-col justify-between rounded-3xl bg-surface p-6 sm:p-10">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-[0.06em] text-accent-android">
+                  Expanding Archive
+                </div>
+                <h2 className="mt-3 font-display text-2xl font-semibold leading-tight tracking-[-0.025em] text-ink-primary sm:text-3xl">
+                  Starting with OS. Growing to all tech.
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-base">
+                  Explore Android, iOS, Windows, macOS, and Linux today—with web browsers, creative apps, and iconic gadgets arriving next.
+                </p>
+              </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {OS_CATALOGS.map((catalog) => {
-              const isArchived = catalog.status === "archived";
-              const accent = getOSAccentClasses(catalog.slug);
-              return (
-                <Link
-                  key={catalog.slug}
-                  href={`/os/${catalog.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl bg-surface p-6 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-well active:scale-[0.99]"
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-canvas px-5 py-4">
+                <div>
+                  <div className="text-[11px] font-medium text-ink-muted">
+                    A Unit of
+                  </div>
+                  <div className="mt-0.5 font-display text-base font-semibold text-ink-primary">
+                    BASKEYS STUDIO
+                  </div>
+                </div>
+
+                <a
+                  href="https://baskeys.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-full bg-surface px-4 py-2 text-xs font-medium text-ink-primary transition-colors hover:bg-well"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-xl bg-canvas transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 ${
-                          isArchived ? accent.text : "text-ink-primary"
-                        }`}
-                      >
-                        <OSLogo slug={catalog.slug} size={24} />
+                  Visit baskeys.in
+                </a>
+              </div>
+            </div>
+          </section>
+        </ScrollDepthReveal>
+
+        <ScrollDepthReveal>
+          <section aria-label="Operating system archives" className="tm-lazy-section">
+            <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+              <div>
+                <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+                  Choose a Platform
+                </h2>
+                <p className="mt-1 text-sm text-ink-secondary">
+                  Five complete journeys ready to browse
+                </p>
+              </div>
+
+              <Link
+                href="/systems"
+                className="inline-flex items-center gap-1 text-sm font-medium text-ink-primary hover:underline"
+              >
+                <span>View Directory</span>
+                <ChevronRightIcon />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {OS_CATALOGS.map((catalog) => {
+                const isArchived = catalog.status === "archived";
+                const accent = getOSAccentClasses(catalog.slug);
+                return (
+                  <Tilt3DFrame key={catalog.slug} maxTilt={4}>
+                    <Link
+                      href={`/os/${catalog.slug}`}
+                      className="tm-card-interactive group flex h-full flex-col justify-between rounded-2xl bg-surface p-6 hover:bg-well"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div
+                            className={`tm-depth-front flex h-12 w-12 items-center justify-center rounded-xl bg-canvas transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 ${
+                              isArchived ? accent.text : "text-ink-primary"
+                            }`}
+                          >
+                            <OSLogo slug={catalog.slug} size={24} />
+                          </div>
+
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                              isArchived
+                                ? `${accent.soft} ${accent.text}`
+                                : "bg-canvas text-ink-muted"
+                            }`}
+                          >
+                            {isArchived ? "Live" : "Next"}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-5 font-display text-xl font-semibold tracking-[-0.02em] text-ink-primary">
+                          {catalog.name}
+                        </h3>
+                        <div className="mt-0.5 font-mono text-[11px] text-ink-muted">
+                          {catalog.spanLabel}
+                        </div>
                       </div>
 
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                          isArchived
-                            ? `${accent.soft} ${accent.text}`
-                            : "bg-canvas text-ink-muted"
-                        }`}
-                      >
-                        {isArchived ? "Live" : "Next"}
+                      <div className="mt-5 flex items-center justify-between text-xs font-medium text-ink-secondary group-hover:text-ink-primary">
+                        <span>
+                          {isArchived
+                            ? `${catalog.versions.length} Milestones`
+                            : "Preview"}
+                        </span>
+                        <ChevronRightIcon className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </div>
+                    </Link>
+                  </Tilt3DFrame>
+                );
+              })}
+            </div>
+          </section>
+        </ScrollDepthReveal>
+
+        <ScrollDepthReveal>
+          <section aria-label="Future technology and software archives" className="tm-lazy-section pb-4">
+            <div className="mb-6">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+                Coming Soon
+              </h2>
+              <p className="mt-1 text-sm text-ink-secondary">
+                Next chapters expanding beyond operating systems
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {plannedCategories.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-col justify-between rounded-2xl bg-surface p-6"
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-medium text-accent-spec">
+                        {item.span}
                       </span>
+                      <span className="text-ink-muted">Next</span>
                     </div>
-
-                    <h3 className="mt-5 font-display text-xl font-semibold tracking-[-0.02em] text-ink-primary">
-                      {catalog.name}
+                    <h3 className="mt-3 font-display text-lg font-semibold tracking-[-0.02em] text-ink-primary">
+                      {item.label}
                     </h3>
-                    <div className="mt-0.5 font-mono text-[11px] text-ink-muted">
-                      {catalog.spanLabel}
-                    </div>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-secondary sm:text-sm">
+                      {item.description}
+                    </p>
                   </div>
-
-                  <div className="mt-5 flex items-center justify-between text-xs font-medium text-ink-secondary group-hover:text-ink-primary">
-                    <span>
-                      {isArchived
-                        ? `${catalog.versions.length} Releases`
-                        : "Preview Wing"}
-                    </span>
-                    <ChevronRightIcon className="transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
-        <section aria-label="Future technology and software archives">
-          <div className="mb-5">
-            <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
-              Beyond Operating Systems
-            </h2>
-            <p className="mt-1 text-sm text-ink-secondary">
-              Future technology and software collections planned for Time Machine
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FUTURE_TECH_COLLECTIONS.map((item) => (
-              <div
-                key={item.code}
-                className="flex flex-col justify-between rounded-2xl bg-surface p-6"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono font-medium text-accent-spec">
-                      {item.span}
-                    </span>
-                    <span className="text-ink-muted">Planned</span>
-                  </div>
-                  <h3 className="mt-3 font-display text-lg font-semibold tracking-[-0.02em] text-ink-primary">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                    {item.description}
-                  </p>
                 </div>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        </ScrollDepthReveal>
       </main>
 
       <ArchiveFooter contextLabel="Operating Systems & Software History" />

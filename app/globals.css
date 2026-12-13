@@ -112,6 +112,16 @@
     scrollbar-width: thin;
   }
 
+  button,
+  a,
+  select,
+  summary,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   ::selection {
     background-color: var(--accent-android-soft);
     color: var(--ink-primary);
@@ -193,23 +203,138 @@
   }
 }
 
+@keyframes tmStatSwap {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tmMenuReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .tm-fade-settle {
-  animation: tmFadeSettle 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tmFadeSettle 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tm-emblem-pop {
-  animation: tmEmblemPop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tmEmblemPop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tm-drawer-rise {
-  animation: tmDrawerRise 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tmDrawerRise 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tm-stat-swap {
+  animation: tmStatSwap 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tm-menu-reveal {
+  animation: tmMenuReveal 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tm-lazy-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
+}
+
+.tm-card-interactive {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.tm-card-interactive:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tm-card-interactive:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.tm-accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tm-accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.tm-accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.tm-perspective {
+  perspective: 1200px;
+}
+
+.tm-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.tm-backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.tm-rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+.tm-depth-front {
+  transform: translateZ(26px);
+}
+
+.tm-reveal-3d {
+  opacity: 0;
+  transform: perspective(1200px) translate3d(0, 26px, -24px) rotateX(6deg) scale(0.975);
+  transition:
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.tm-reveal-3d[data-visible="true"] {
+  opacity: 1;
+  transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tm-fade-settle,
   .tm-emblem-pop,
-  .tm-drawer-rise {
+  .tm-drawer-rise,
+  .tm-stat-swap,
+  .tm-menu-reveal {
     animation: none;
+  }
+
+  .tm-reveal-3d {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .tm-accordion-grid,
+  .tm-card-interactive {
+    transition: none;
   }
 
   *,
